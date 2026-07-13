@@ -151,7 +151,7 @@ export const useSolarSystemNode = (props: NodeProps<MapSolarSystemType>): SolarS
     });
   });
 
-  const showHandlers = isConnecting || hoverNodeId === id;
+  const showHandlers = selected || isConnecting || hoverNodeId === id;
 
   const space = showKSpaceBG ? REGIONS_MAP[region_id] : '';
   const regionClass = showKSpaceBG ? SPACE_TO_CLASS[space] || null : null;

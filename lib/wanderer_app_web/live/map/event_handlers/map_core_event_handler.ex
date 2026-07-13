@@ -200,7 +200,7 @@ defmodule WandererAppWeb.MapCoreEventHandler do
       )
       when id == "_system_id_live_select_component" do
     options =
-      WandererApp.Api.MapSolarSystem.find_by_name!(%{name: text})
+      WandererApp.Api.MapSolarSystem.find_by_name!(%{name: String.downcase(text)})
       |> Enum.take(100)
       |> Enum.map(&MapSystemsEventHandler.map_system/1)
 

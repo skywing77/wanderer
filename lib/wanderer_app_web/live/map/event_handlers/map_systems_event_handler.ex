@@ -308,7 +308,7 @@ defmodule WandererAppWeb.MapSystemsEventHandler do
         socket
       ) do
     systems =
-      WandererApp.Api.MapSolarSystem.find_by_name!(%{name: text})
+      WandererApp.Api.MapSolarSystem.find_by_name!(%{name: String.downcase(text)})
       |> Enum.take(100)
       |> Enum.map(&map_system/1)
       |> Enum.filter(fn system ->

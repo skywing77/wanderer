@@ -229,25 +229,36 @@ defmodule WandererApp.Map.Routes do
         {:ok, result}
 
       _ ->
-        case WandererApp.Esi.get_routes_custom(hubs, origin, params) do
-          {:ok, result} ->
-            WandererApp.Cache.insert(
-              cache_key,
-              result,
-              ttl: @routes_ttl
-            )
+        if custom_route_service_configured?() do
+          case WandererApp.Esi.get_routes_custom(hubs, origin, params) do
+            {:ok, result} ->
+              WandererApp.Cache.insert(
+                cache_key,
+                result,
+                ttl: @routes_ttl
+              )
 
-            {:ok, result}
+              {:ok, result}
 
-          {:error, _error} ->
-            error_file_path = save_error_params(origin, hubs, params)
+            {:error, _error} ->
+              error_file_path = save_error_params(origin, hubs, params)
 
-            @logger.error(
-              "Error getting custom routes for #{inspect(origin)}: #{inspect(params)}. Params saved to: #{error_file_path}"
-            )
+              @logger.error(
+                "Error getting custom routes for #{inspect(origin)}: #{inspect(params)}. Params saved to: #{error_file_path}"
+              )
 
-            WandererApp.Esi.get_routes_eve(hubs, origin, params, opts)
+              WandererApp.Esi.get_routes_eve(hubs, origin, params, opts)
+          end
+        else
+          WandererApp.Esi.get_routes_eve(hubs, origin, params, opts)
         end
+    end
+  end
+
+  defp custom_route_service_configured? do
+    case WandererApp.Env.custom_route_base_url() do
+      base_url when is_binary(base_url) -> String.trim(base_url) != ""
+      _ -> false
     end
   end
 

@@ -92,7 +92,6 @@ export const SystemStructures: React.FC = () => {
               onClick={handleOpenDialog}
               tooltip={{
                 position: TooltipPosition.left,
-                // @ts-ignore
                 content: 'Update all structure owners',
               }}
             />
@@ -102,7 +101,6 @@ export const SystemStructures: React.FC = () => {
             onClick={handlePasteTimer}
             tooltip={{
               position: TooltipPosition.left,
-              // @ts-ignore
               content: 'Add Structures/Timer',
             }}
           />
@@ -110,7 +108,6 @@ export const SystemStructures: React.FC = () => {
             className={PrimeIcons.QUESTION_CIRCLE}
             tooltip={{
               position: TooltipPosition.left,
-              // @ts-ignore
               content: (
                 <div className="flex flex-col gap-1">
                   <InfoDrawer title={<b className="text-slate-50">How to add/update structures?</b>}>

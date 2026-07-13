@@ -36,6 +36,8 @@
   min-width: 0;
 }
 
+// Only title subtrees opt into ellipsis so action controls retain their width.
+// Nested selectors cover titles that wrap a SystemView component.
 :global(.pathfinder-theme) .Header [data-widget-title],
 :global(.pathfinder-theme) .Header [data-widget-title] > :first-child,
 :global(.pathfinder-theme) .Header [data-widget-title] > :first-child > :first-child {

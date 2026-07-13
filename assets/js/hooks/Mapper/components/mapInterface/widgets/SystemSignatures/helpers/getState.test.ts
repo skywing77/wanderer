@@ -11,7 +11,11 @@ describe('getState', () => {
   });
 
   it('should return 0 if group is CosmicSignature', () => {
-    const newSig: SystemSignature = { id: '1', name: 'Test Sig', group: SignatureGroup.CosmicSignature } as SystemSignature;
+    const newSig: SystemSignature = {
+      id: '1',
+      name: 'Test Sig',
+      group: SignatureGroup.CosmicSignature,
+    } as SystemSignature;
     expect(getState(mockSignaturesMatch, newSig)).toBe(0);
   });
 
@@ -26,7 +30,11 @@ describe('getState', () => {
   });
 
   it('should return 1 if group is not CosmicSignature and name is UNKNOWN_SIGNATURE_NAME', () => {
-    const newSig: SystemSignature = { id: '1', name: UNKNOWN_SIGNATURE_NAME, group: SignatureGroup.Wormhole } as SystemSignature;
+    const newSig: SystemSignature = {
+      id: '1',
+      name: UNKNOWN_SIGNATURE_NAME,
+      group: SignatureGroup.Wormhole,
+    } as SystemSignature;
     expect(getState(mockSignaturesMatch, newSig)).toBe(1);
   });
 
@@ -35,17 +43,17 @@ describe('getState', () => {
     expect(getState(mockSignaturesMatch, newSig)).toBe(2);
   });
 
-  // According to the current implementation, state = -1 is unreachable
-  // because the conditions for 0, 1, and 2 cover all possibilities for the given inputs.
-  // If the logic of getState were to change to make -1 possible, a test case should be added here.
-  // For now, we can test a scenario that should lead to one of the valid states,
-  // for example, if group is something other than CosmicSignature and name is valid.
-   it('should handle other valid signature groups correctly, leading to state 2 with a valid name', () => {
-    const newSig: SystemSignature = { id: '1', name: 'Combat Site', group: SignatureGroup.CombatSite } as SystemSignature;
+  // States 0, 1, and 2 exhaust the current inputs; -1 is only the initialization sentinel.
+  it('should handle other valid signature groups correctly, leading to state 2 with a valid name', () => {
+    const newSig: SystemSignature = {
+      id: '1',
+      name: 'Combat Site',
+      group: SignatureGroup.CombatSite,
+    } as SystemSignature;
     expect(getState(mockSignaturesMatch, newSig)).toBe(2);
   });
 
-   it('should handle other valid signature groups correctly, leading to state 1 with an empty name', () => {
+  it('should handle other valid signature groups correctly, leading to state 1 with an empty name', () => {
     const newSig: SystemSignature = { id: '1', name: '', group: SignatureGroup.DataSite } as SystemSignature;
     expect(getState(mockSignaturesMatch, newSig)).toBe(1);
   });

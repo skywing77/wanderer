@@ -20,10 +20,7 @@ import { OldSettingsDialog } from '@/hooks/Mapper/components/mapRootContent/comp
 import { TopSearch } from '@/hooks/Mapper/components/mapRootContent/components/TopSearch';
 import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 
-export interface MapRootContentProps {}
-
-// eslint-disable-next-line no-empty-pattern
-export const MapRootContent = ({}: MapRootContentProps) => {
+export const MapRootContent = () => {
   const {
     storedSettings: { interfaceSettings, isReady, hasOldSettings },
     data,
@@ -50,7 +47,8 @@ export const MapRootContent = ({}: MapRootContentProps) => {
   const [showTrackingDialog, setShowTrackingDialog] = useState(false);
   const [showWormholeList, setShowWormholeList] = useState(false);
 
-  /* Important Notice - this solution needs for use one instance of MapInterface */
+  // Keep one MapInterface element outside both menu-layout branches to avoid
+  // accidentally creating a second live mapper.
   const mapInterface = isReady ? <MapInterface /> : null;
 
   const handleShowOnTheMap = useCallback(() => setShowOnTheMap(true), []);

@@ -50,20 +50,17 @@ export const RoutesWidgetContent = () => {
 
   const preparedRoutes: Route[] = useMemo(() => {
     return (
-      routesList?.routes
-        .sort(sortByDist)
-        // .filter(x => x.destination.toString() !== systemId)
-        .map(route => ({
-          ...route,
-          mapped_systems:
-            route.systems?.map(solar_system_id =>
-              routesList?.systems_static_data.find(
-                system_static_data => system_static_data.solar_system_id === solar_system_id,
-              ),
-            ) ?? [],
-        })) ?? []
+      routesList?.routes.sort(sortByDist).map(route => ({
+        ...route,
+        mapped_systems:
+          route.systems?.map(solar_system_id =>
+            routesList?.systems_static_data.find(
+              system_static_data => system_static_data.solar_system_id === solar_system_id,
+            ),
+          ) ?? [],
+      })) ?? []
     );
-  }, [routesList?.routes, routesList?.systems_static_data, systemId]);
+  }, [routesList?.routes, routesList?.systems_static_data]);
 
   const refData = useRef({ open, loadSystems, preparedRoutes });
   refData.current = { open, loadSystems, preparedRoutes };
@@ -117,10 +114,6 @@ export const RoutesWidgetContent = () => {
       <LoadingWrapper loading={loading}>
         <div className={clsx(classes.RoutesGrid, 'px-2 py-2')}>
           {preparedRoutes.map(route => {
-            // TODO do not delete this console log
-            // eslint-disable-next-line no-console
-            // console.log('JOipP', `Check sys [${route.destination}]:`, sys);
-
             return (
               <>
                 <div className="flex gap-2 items-center">

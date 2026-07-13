@@ -1,3 +1,5 @@
+// --pf-* tokens come from components/map/styles/pathfinder-theme.scss. Keep
+// every override scoped here so Default restores the existing application skin.
 .pathfinder-theme {
   background-color: var(--pf-bg);
   color: var(--pf-gray-lighter);
@@ -15,7 +17,8 @@
   }
 
   .p-dialog .p-dialog-header {
-    // The existing PrimeReact fix pins this background with !important.
+    // prime-fixes/fix-dialog.scss pins this property with !important, so the
+    // scoped override must match its priority.
     background-color: var(--pf-teal-darkest) !important;
     border-bottom: 1px solid var(--pf-teal-dark);
     color: var(--pf-gray-lightest);

@@ -23,8 +23,10 @@ shows `Nobody here`.
   93 diagnostics; Mapper ESLint reported the existing 212 errors and 63
   warnings. Targeted lint of changed TypeScript found no new issue after
   formatting `SystemStructures`.
-- V2: Jest stopped before test discovery because the existing
-  `cliui`/`string-width` dependency chain raises `ERR_REQUIRE_ESM`.
+- V2 at capture time: Jest stopped before test discovery because the existing
+  `cliui`/`string-width` dependency chain raised `ERR_REQUIRE_ESM`. Follow-up
+  commit `624192a3` repaired the Yarn Classic dependency graph; the suite now
+  passes all eight tests.
 - V4: A fresh tab rendered three nodes and four windows with zero browser
   console errors and zero server error or crash lines.
 - V5: Default retained its 28px header and existing colors; PrimeReact portals
@@ -34,6 +36,6 @@ shows `Nobody here`.
   (+40px) worked and were restored. Long-title ellipsis semantics remain on
   `data-widget-title`.
 
-The final Phase 1 diff review found no new actionable issues. Known TypeScript,
-ESLint, and Jest failures above remain repository baseline debt rather than
-Phase 1 regressions.
+The final Phase 1 diff review found no new actionable issues. Known TypeScript
+and ESLint failures above remain repository baseline debt rather than Phase 1
+regressions; the recorded Jest infrastructure failure has since been resolved.

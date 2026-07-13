@@ -1,0 +1,115 @@
+.Wrapper {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: var(--pf-gray-light) var(--pf-gray-darkest);
+  scrollbar-width: thin;
+}
+
+.Tabs {
+  display: inline-flex;
+  min-width: max-content;
+  height: 100%;
+  align-items: stretch;
+  gap: 1px;
+}
+
+.Tab {
+  display: inline-flex;
+  max-width: 220px;
+  min-width: 88px;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--pf-gray);
+  border-bottom-color: var(--pf-gray-darkest);
+  background: linear-gradient(180deg, var(--pf-gray-dark) 0%, var(--pf-gray-darker) 100%);
+  color: var(--pf-gray-lighter);
+  font-size: 12px;
+  line-height: 1;
+  text-align: left;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+
+  &:hover {
+    border-color: var(--pf-teal-lighter);
+    background: var(--pf-teal-darker);
+    color: var(--pf-gray-lightest);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--pf-blue);
+    outline-offset: -2px;
+  }
+}
+
+.Active {
+  border-color: var(--pf-blue-dark);
+  border-bottom-color: var(--pf-blue);
+  background: linear-gradient(180deg, var(--pf-teal-dark) 0%, var(--pf-teal-darker) 100%);
+  color: var(--pf-gray-lightest);
+  box-shadow: inset 0 -2px 0 var(--pf-blue);
+}
+
+.ScopeHints {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.ScopeHint {
+  display: inline-flex;
+  min-width: 16px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--pf-gray-light);
+  border-radius: 2px;
+  color: var(--pf-gray-lighter);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+
+  &[data-scope='wormholes'] {
+    border-color: var(--pf-gray-light);
+    color: var(--pf-gray-lighter);
+  }
+
+  &[data-scope='hi'] {
+    border-color: var(--pf-blue-dark);
+    color: var(--pf-blue-lighter);
+  }
+
+  &[data-scope='low'] {
+    border-color: var(--pf-orange-dark);
+    color: var(--pf-orange-light);
+  }
+
+  &[data-scope='null'] {
+    border-color: var(--pf-red-dark);
+    color: var(--pf-red);
+  }
+
+  &[data-scope='pochven'] {
+    border-color: var(--pf-indigo-dark);
+    color: var(--pf-indigo-light);
+  }
+}
+
+.Name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  .Tab {
+    max-width: 180px;
+  }
+}

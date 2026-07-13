@@ -29,6 +29,7 @@ export const useMapInit = () => {
         following_character_eve_id,
         user_hubs,
         map_slug,
+        available_maps,
         expired_characters,
       } = props;
 
@@ -107,6 +108,10 @@ export const useMapInit = () => {
 
       if ('map_slug' in props) {
         updateData.map_slug = map_slug;
+      }
+
+      if ('available_maps' in props) {
+        updateData.availableMaps = available_maps ?? [];
       }
 
       if ('expired_characters' in props) {

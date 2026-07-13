@@ -74,9 +74,9 @@ The core UI-event handler will:
 1. Read `current_user` and the current `map_slug` from the socket.
 2. Return success without navigation when the requested slug is already active.
 3. Resolve the requested slug with a safe repository helper returning
-   `{:ok, map}` or `{:error, reason}`. The helper must start with
-   `MapRepo.get_map_by_slug_safely/1` (or give the existing permission lookup
-   the same non-raising contract) before loading ACLs and permission data.
+   `{:ok, map}` or `{:error, reason}`. Use the non-bang Ash lookup before
+   loading ACLs and permission data; do not call `get_map_by_slug_safely/1`,
+   because that legacy helper mutates duplicate slugs during recovery.
 4. Convert `map.user_permissions` with
    `Permissions.get_map_permissions(raw_permissions, owner_id, character_ids)`.
 5. Require `deleted: false` and `permissions.view_system: true`.

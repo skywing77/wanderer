@@ -15,11 +15,15 @@ defmodule WandererApp.Api.Calculations.CalcMapPermissions do
   end
 
   @impl true
-  def calculate([record], _opts, %{actor: actor}),
-    do: WandererApp.Permissions.check_characters_access(actor.characters, record.acls)
+  def calculate(records, _opts, %{actor: actor}) when not is_nil(actor) do
+    Enum.map(records, fn record ->
+      [permissions] =
+        WandererApp.Permissions.check_characters_access(actor.characters, record.acls)
+
+      permissions
+    end)
+  end
 
   @impl true
-  def calculate(_records, _opts, _context) do
-    [0]
-  end
+  def calculate(records, _opts, _context), do: Enum.map(records, fn _record -> 0 end)
 end

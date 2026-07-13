@@ -7,6 +7,14 @@ import { RoutesByCategoryType } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import { SolarSystemRawType, SolarSystemStaticInfoRaw } from '@/hooks/Mapper/types/system.ts';
 import { WormholeDataRaw } from '@/hooks/Mapper/types/wormholes.ts';
 
+export type MapScope = 'wormholes' | 'hi' | 'low' | 'null' | 'pochven';
+
+export type AvailableMap = {
+  name: string;
+  slug: string;
+  scopes: MapScope[];
+};
+
 export enum Commands {
   init = 'init',
   addSystems = 'add_systems',
@@ -108,6 +116,7 @@ export type CommandInit = {
   main_character_eve_id?: string | null;
   following_character_eve_id?: string | null;
   map_slug?: string;
+  available_maps?: AvailableMap[];
   expired_characters: string[];
 };
 
@@ -292,6 +301,7 @@ export enum OutCommand {
   startTracking = 'startTracking',
 
   // Only UI commands
+  changeMap = 'change_map',
   openSettings = 'open_settings',
   showActivity = 'show_activity',
   showTracking = 'show_tracking',

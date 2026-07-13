@@ -2,6 +2,7 @@ import { ContextStoreDataUpdate, useContextStore } from '@/hooks/Mapper/utils';
 import { createContext, Dispatch, ForwardedRef, forwardRef, SetStateAction, useContext } from 'react';
 import {
   ActivitySummary,
+  AvailableMap,
   CommandLinkSignatureToSystem,
   MapUnionTypes,
   OutCommandHandler,
@@ -56,6 +57,7 @@ export type MapRootData = MapUnionTypes & {
   trackingCharactersData: TrackingCharacter[];
   loadingPublicRoutes: boolean;
   map_slug: string | null;
+  availableMaps: AvailableMap[];
   expiredCharacters: string[];
 };
 
@@ -103,6 +105,7 @@ const INITIAL_DATA: MapRootData = {
   pings: [],
   loadingPublicRoutes: false,
   map_slug: null,
+  availableMaps: [],
   expiredCharacters: [],
 };
 

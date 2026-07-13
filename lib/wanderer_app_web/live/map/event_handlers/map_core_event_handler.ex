@@ -326,6 +326,33 @@ defmodule WandererAppWeb.MapCoreEventHandler do
     end
   end
 
+  def handle_ui_event(
+        "change_map",
+        %{"map_slug" => target_slug},
+        %{assigns: %{current_user: current_user, map_slug: current_slug}} = socket
+      )
+      when is_binary(target_slug) and target_slug != "" do
+    cond do
+      target_slug == current_slug ->
+        {:reply, %{success: true}, socket}
+
+      true ->
+        # The init list can become stale after an ACL change, so authorize the
+        # destination again before handing navigation to MapLive.
+        case WandererApp.Maps.get_available_map_for_user(target_slug, current_user) do
+          {:ok, _map} ->
+            send(self(), {"change_map", target_slug})
+            {:reply, %{success: true}, socket}
+
+          _ ->
+            {:reply, %{success: false, error: "unavailable"}, socket}
+        end
+    end
+  end
+
+  def handle_ui_event("change_map", _body, socket),
+    do: {:reply, %{success: false, error: "unavailable"}, socket}
+
   def handle_ui_event("noop", _, socket), do: {:noreply, socket}
 
   def handle_ui_event(
@@ -701,6 +728,7 @@ defmodule WandererAppWeb.MapCoreEventHandler do
       |> Enum.map(&MapCharactersEventHandler.map_ui_character/1)
 
     {:ok, is_subscription_active} = map_id |> WandererApp.Map.is_subscription_active?()
+    {:ok, available_maps} = WandererApp.Maps.get_available_maps_for_ui(current_user)
 
     map_data =
       map_id
@@ -718,6 +746,7 @@ defmodule WandererAppWeb.MapCoreEventHandler do
         |> Map.merge(map_data)
         |> Map.merge(%{
           map_slug: map_slug,
+          available_maps: available_maps,
           main_character_eve_id: main_character_eve_id,
           following_character_eve_id: following_character_eve_id,
           is_subscription_active: is_subscription_active,

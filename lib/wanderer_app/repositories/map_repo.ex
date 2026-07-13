@@ -29,15 +29,25 @@ defmodule WandererApp.MapRepo do
   def get_by_slug_with_permissions(map_slug, current_user) do
     map_slug
     |> WandererApp.Api.Map.get_map_by_slug!()
-    |> Ash.load(
-      acls: [
-        :owner_id,
-        members: [:role, :eve_character_id, :eve_corporation_id, :eve_alliance_id]
-      ]
-    )
-    |> case do
-      {:ok, map_with_acls} -> Ash.load(map_with_acls, :user_permissions, actor: current_user)
-      error -> error
+    |> load_map_with_permissions(current_user)
+  end
+
+  def get_by_slug_with_permissions_safely(map_slug, current_user) do
+    # Map switches reject ambiguous slugs instead of invoking the duplicate-recovery path.
+    with {:ok, map} <- WandererApp.Api.Map.get_map_by_slug(map_slug) do
+      load_map_with_permissions(map, current_user)
+    end
+  end
+
+  defp load_map_with_permissions(map, current_user) do
+    with {:ok, map_with_acls} <-
+           Ash.load(map,
+             acls: [
+               :owner_id,
+               members: [:role, :eve_character_id, :eve_corporation_id, :eve_alliance_id]
+             ]
+           ) do
+      Ash.load(map_with_acls, :user_permissions, actor: current_user)
     end
   end
 

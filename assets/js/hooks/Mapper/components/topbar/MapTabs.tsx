@@ -1,14 +1,9 @@
 import clsx from 'clsx';
 
+import type { AvailableMap, MapScope } from '@/hooks/Mapper/types/mapHandlers.ts';
 import classes from './MapTabs.module.scss';
 
-type MapScope = 'wormholes' | 'hi' | 'low' | 'null' | 'pochven';
-
-export type AvailableMap = {
-  name: string;
-  slug: string;
-  scopes: MapScope[];
-};
+export type { AvailableMap } from '@/hooks/Mapper/types/mapHandlers.ts';
 
 interface MapTabsProps {
   maps: AvailableMap[];

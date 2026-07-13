@@ -1,23 +1,17 @@
 import { sortOnlineFunc } from '@/hooks/Mapper/components/hooks/useGetOwnOnlineCharacters.ts';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { OutCommand } from '@/hooks/Mapper/types';
 import { WithChildren } from '@/hooks/Mapper/types/common.ts';
 import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import clsx from 'clsx';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Characters } from '../characters/Characters';
-import { type AvailableMap, MapTabs } from './MapTabs';
-
-const MAP_TAB_FIXTURES: AvailableMap[] = [
-  { name: 'Pathfinder UI Baseline', slug: 'pathfinder-ui-baseline', scopes: ['wormholes'] },
-  { name: 'Pathfinder UI Secondary', slug: 'pathfinder-ui-secondary', scopes: ['wormholes', 'null'] },
-  { name: 'Empire Routes', slug: 'empire-routes', scopes: ['hi', 'low'] },
-];
-
-const ignoreFixtureSelection = () => undefined;
+import { MapTabs } from './MapTabs';
 
 const Topbar = ({ children }: WithChildren) => {
   const {
-    data: { characters, userCharacters, map_slug },
+    data: { characters, userCharacters, map_slug, availableMaps },
+    outCommand,
     storedSettings: { interfaceSettings },
   } = useMapRootState();
 
@@ -26,6 +20,12 @@ const Topbar = ({ children }: WithChildren) => {
   }, [characters, userCharacters]);
 
   const TopbarElement = interfaceSettings.theme === AvailableThemes.pathfinder ? 'header' : 'nav';
+  const handleMapSelect = useCallback(
+    (slug: string) => {
+      void outCommand({ type: OutCommand.changeMap, data: { map_slug: slug } });
+    },
+    [outCommand],
+  );
 
   return (
     <TopbarElement
@@ -36,7 +36,7 @@ const Topbar = ({ children }: WithChildren) => {
       )}
     >
       {interfaceSettings.theme === AvailableThemes.pathfinder ? (
-        <MapTabs maps={MAP_TAB_FIXTURES} activeSlug={map_slug ?? ''} onSelect={ignoreFixtureSelection} />
+        <MapTabs maps={availableMaps} activeSlug={map_slug ?? ''} onSelect={handleMapSelect} />
       ) : (
         <span className="flex-1"></span>
       )}

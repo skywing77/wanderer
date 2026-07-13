@@ -20,6 +20,38 @@ defmodule WandererApp.Maps do
     end
   end
 
+  def get_available_maps_for_ui(current_user) do
+    with {:ok, maps} <- get_available_maps(current_user),
+         {:ok, maps_with_permissions} <-
+           Ash.load(maps, :user_permissions, actor: current_user) do
+      available_maps =
+        maps_with_permissions
+        |> Enum.filter(&effective_view?(&1, current_user))
+        |> Enum.sort_by(fn map ->
+          {String.downcase(map.name), String.downcase(map.slug)}
+        end)
+        |> Enum.map(fn map ->
+          %{name: map.name, slug: map.slug, scopes: effective_scopes(map)}
+        end)
+
+      {:ok, available_maps}
+    else
+      _ -> {:ok, []}
+    end
+  end
+
+  def get_available_map_for_user(map_slug, current_user) when is_binary(map_slug) do
+    with {:ok, %{deleted: false} = map} <-
+           WandererApp.MapRepo.get_by_slug_with_permissions_safely(map_slug, current_user),
+         true <- effective_view?(map, current_user) do
+      {:ok, map}
+    else
+      _ -> {:error, :unavailable}
+    end
+  end
+
+  def get_available_map_for_user(_map_slug, _current_user), do: {:error, :unavailable}
+
   def get_tracked_map_characters(map_id, current_user) do
     case WandererApp.MapCharacterSettingsRepo.get_tracked_by_map_filtered(
            map_id,
@@ -294,6 +326,22 @@ defmodule WandererApp.Maps do
       end
     end)
   end
+
+  defp effective_view?(map, current_user) do
+    map.user_permissions
+    |> WandererApp.Permissions.get_map_permissions(
+      map.owner_id,
+      Enum.map(current_user.characters, & &1.id)
+    )
+    |> Map.fetch!(:view_system)
+  end
+
+  defp effective_scopes(%{scopes: scopes}) when is_list(scopes) and scopes != [], do: scopes
+  defp effective_scopes(%{scope: :wormholes}), do: [:wormholes]
+  defp effective_scopes(%{scope: :stargates}), do: [:hi, :low, :null]
+  defp effective_scopes(%{scope: :none}), do: []
+  defp effective_scopes(%{scope: :all}), do: [:wormholes, :hi, :low, :null, :pochven]
+  defp effective_scopes(_map), do: [:wormholes]
 
   def get_system_comments_activity(system_id) do
     from(sc in WandererApp.Api.MapSystemComment,

@@ -12,6 +12,7 @@ import { MassState, OutCommand, SignatureGroup, SystemSignature, TimeStatus } fr
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { useCallback, useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 
 type SystemSignaturePrepared = Omit<SystemSignature, 'linked_system'> & {
@@ -48,14 +49,17 @@ export const SignatureSettings = ({ systemId, show, onHide, signatureData }: Map
   }, [outCommand]);
 
   const handleSave = useCallback(
-    // TODO: need fix
-    async (e: any) => {
-      e?.preventDefault();
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
       if (!signatureData) {
         return;
       }
 
       const { group, ...values } = signatureForm.getValues();
+      if (group == null) {
+        return;
+      }
+
       let out = { ...signatureData };
 
       switch (group) {
@@ -98,7 +102,8 @@ export const SignatureSettings = ({ systemId, show, onHide, signatureData }: Map
         out = { ...out, description: values.description };
       }
 
-      // Note: when type of signature changed from WH to other type - we should drop name
+      // Unlink before changing a wormhole signature to another group so its
+      // connection and wormhole-only type are not retained.
       if (
         group !== SignatureGroup.Wormhole && // new
         signatureData.group === SignatureGroup.Wormhole && // prev
@@ -119,13 +124,14 @@ export const SignatureSettings = ({ systemId, show, onHide, signatureData }: Map
         });
       }
 
-      // Note: despite groups have optional type - this will always set
-      out = { ...out, group: group! };
+      out = { ...out, group };
 
       if (group === SignatureGroup.Wormhole) {
         let targetSystem = null;
         if (values.linked_system) {
-          targetSystem = systems.find((s: any) => s.system_static_info?.solar_system_id?.toString() === values.linked_system);
+          targetSystem = systems.find(
+            (s: any) => s.system_static_info?.solar_system_id?.toString() === values.linked_system,
+          );
         }
 
         let targetSystemClassGroup = null;

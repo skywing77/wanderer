@@ -6,8 +6,7 @@ const preventMousedownFunc = (e: MouseEvent) => {
   e.stopPropagation();
 };
 
-// TODO this components need for preventing events on headers of widgets
-//      otherwise on mousedown to btn window will moving...
+// Prevent header controls from starting the parent widget's drag gesture.
 export const LayoutEventBlocker = ({ children, className }: WithChildren & WithClassName) => {
   return (
     <div onMouseDown={preventMousedownFunc} className={className}>

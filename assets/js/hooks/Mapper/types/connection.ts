@@ -11,7 +11,7 @@ export enum MassState {
 }
 
 export enum TimeStatus {
-  reserved, // TODO: this reserved for not broke prev solution
+  reserved, // Preserves numeric values stored with the legacy enum layout.
   _1h,
   _4h,
   _4h30m,
@@ -29,7 +29,7 @@ export enum ShipSizeStatus {
 }
 
 export type SolarSystemConnection = {
-  // expect that it will be string which joined solarSystemSource and solarSystemTarget
+  // Stable key composed from the source and target system IDs.
   id: string;
 
   time_status: TimeStatus;

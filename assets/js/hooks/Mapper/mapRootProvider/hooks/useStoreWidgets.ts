@@ -10,7 +10,6 @@ export type WindowStoreInfo = {
   visible: WidgetsIds[];
   viewPort?: { w: number; h: number } | undefined;
 };
-// export type UpdateWidgetSettingsFunc = (widgets: WindowProps[]) => void;
 export type ToggleWidgetVisibility = (widgetId: WidgetsIds) => void;
 
 interface UseStoreWidgetsProps {
@@ -25,8 +24,9 @@ export const useStoreWidgets = ({ windowsSettings, windowsSettingsUpdate }: UseS
   const updateWidgetSettings: WindowsManagerOnChange = useCallback(({ windows, viewPort }) => {
     const { windowsSettingsUpdate } = ref.current;
 
-    windowsSettingsUpdate(({ visible /*, windows*/ }: WindowStoreInfo) => {
+    windowsSettingsUpdate(({ visible }: WindowStoreInfo) => {
       return {
+        // React content is runtime-only; persist only serializable window metadata.
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         windows: DEFAULT_WIDGETS.map(({ content, ...x }) => {
           const windowProp = windows.find(j => j.id === x.id);
@@ -53,7 +53,7 @@ export const useStoreWidgets = ({ windowsSettings, windowsSettingsUpdate }: UseS
           ...x,
           windows: windows.map(wnd => {
             if (wnd.id === widgetId) {
-              return { ...wnd, /*position: { x: SNAP_GAP, y: SNAP_GAP },*/ zIndex: maxZIndex + 1 };
+              return { ...wnd, zIndex: maxZIndex + 1 };
             }
 
             return wnd;

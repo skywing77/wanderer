@@ -17,8 +17,8 @@ config :wanderer_app, WandererApp.Repo,
 # watchers to your application. For example, we can use it
 # to bundle .js and .css sources.
 config :wanderer_app, WandererAppWeb.Endpoint,
-  # Binding to loopback ipv4 address prevents access from other machines.
-  # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
+  # Bind all IPv4 interfaces so the host can reach Phoenix through the
+  # devcontainer port mapping.
   http: [ip: {0, 0, 0, 0}, port: 4444],
   check_origin: false,
   code_reloader: true,

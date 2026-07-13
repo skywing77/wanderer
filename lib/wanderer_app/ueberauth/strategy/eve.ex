@@ -149,7 +149,7 @@ defmodule WandererApp.Ueberauth.Strategy.Eve do
   end
 
   @doc """
-  Stores the raw information (including the token) obtained from the google callback.
+  Stores the raw information, including the token, obtained from the EVE OAuth callback.
   """
   def extra(conn) do
     %Extra{

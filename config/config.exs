@@ -39,6 +39,8 @@ config :wanderer_app, WandererAppWeb.Endpoint,
   pubsub_server: WandererApp.PubSub,
   live_view: [signing_salt: "LjxzzFQ1"]
 
+# Keep these scopes synchronized with runtime.exs. EVE rejects the entire SSO
+# request when a retired scope such as `esi-search.search_structures.v1` is present.
 config :ueberauth, Ueberauth,
   providers: [
     eve:

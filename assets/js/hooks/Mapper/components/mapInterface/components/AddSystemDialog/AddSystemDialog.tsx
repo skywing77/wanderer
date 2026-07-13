@@ -34,8 +34,7 @@ export const AddSystemDialog = ({
     data: { wormholesData },
   } = useMapRootState();
 
-  // TODO fix it
-  const inputRef = useRef<any>();
+  const inputRef = useRef<AutoComplete>(null);
   const onShow = useCallback(() => {
     inputRef.current?.focus();
   }, []);
@@ -56,18 +55,21 @@ export const AddSystemDialog = ({
         setFilteredItems([]);
       } else {
         try {
-          const result = await outCommand({
+          const result = await outCommand<{ systems: SearchSystemItem[] }>({
             type: OutCommand.searchSystems,
             data: {
               text: query,
             },
           });
 
-          // TODO fix it
-          let prepared = (result.systems as SearchSystemItem[]).sort((a, b) => {
-            const amatch = a.label.indexOf(query);
-            const bmatch = b.label.indexOf(query);
-            return amatch - bmatch;
+          const normalizedQuery = query.toLocaleLowerCase();
+          let prepared = result.systems.sort((a, b) => {
+            const matchRank = (label: string) => {
+              const position = label.toLocaleLowerCase().indexOf(normalizedQuery);
+              return position === -1 ? Number.MAX_SAFE_INTEGER : position;
+            };
+
+            return matchRank(a.label) - matchRank(b.label);
           });
 
           if (excludedSystems) {

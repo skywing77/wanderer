@@ -23,7 +23,7 @@ export const useContextMenuRootHandlers = ({ onAddSystem, onCommand }: UseContex
   const [position, setPosition] = useState<XYPosition | null>(null);
   const [pasteSystemsAndConnections, setPasteSystemsAndConnections] = useState<PasteSystemsAndConnections>();
 
-  const handleRootContext = async (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleRootContext = async (e: React.MouseEvent<Element>) => {
     setPosition(rf.project({ x: e.clientX, y: e.clientY }));
     e.preventDefault();
     ctxManager.next('ctxRoot', contextMenuRef.current);

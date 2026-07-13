@@ -232,6 +232,8 @@ config :wanderer_app,
     System.get_env("WANDERER_LOCATION_CONCURRENCY", "#{System.schedulers_online() * 12}")
     |> String.to_integer()
 
+# Keep these scopes synchronized with config/config.exs. EVE rejects the entire
+# SSO request when a retired scope such as `esi-search.search_structures.v1` is present.
 config :ueberauth, Ueberauth,
   providers: [
     eve:

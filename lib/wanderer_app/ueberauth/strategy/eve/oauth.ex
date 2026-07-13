@@ -4,9 +4,9 @@ defmodule WandererApp.Ueberauth.Strategy.Eve.OAuth do
 
   Add `client_id` and `client_secret` to your configuration:
 
-      config :wanderer_app, WandererApp.Ueberauth.Strategy.Eve.OAuth,
-        client_id: System.get_env("EVE_APP_ID"),
-        client_secret: System.get_env("EVE_APP_SECRET")
+      config :ueberauth, WandererApp.Ueberauth.Strategy.Eve.OAuth,
+        client_id: System.get_env("EVE_CLIENT_ID"),
+        client_secret: System.get_env("EVE_CLIENT_SECRET")
 
   """
   use OAuth2.Strategy

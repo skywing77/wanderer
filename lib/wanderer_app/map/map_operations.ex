@@ -71,7 +71,7 @@ defmodule WandererApp.Map.Operations do
           {:ok, map()} | {:skip, :exists} | {:error, String.t()}
   defdelegate create_connection(map_id, attrs), to: Connections
 
-  @doc "Force-create a connection with explicit character ID"
+  @doc "Create a connection with an explicit character ID"
   @spec create_connection(String.t(), map(), integer()) ::
           {:ok, map()} | {:skip, :exists} | {:error, String.t()}
   defdelegate create_connection(map_id, attrs, char_id), to: Connections

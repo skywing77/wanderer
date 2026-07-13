@@ -229,6 +229,8 @@ defmodule WandererApp.Map.Routes do
         {:ok, result}
 
       _ ->
+        # The custom router is optional, so skip the guaranteed failed request
+        # when no service URL is configured.
         if custom_route_service_configured?() do
           case WandererApp.Esi.get_routes_custom(hubs, origin, params) do
             {:ok, result} ->

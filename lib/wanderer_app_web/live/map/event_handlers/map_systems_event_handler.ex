@@ -81,9 +81,8 @@ defmodule WandererAppWeb.MapSystemsEventHandler do
     if not must_select? do
       socket
     else
-      # Always select the system when auto-select is enabled (following or select_on_spash).
-      # The frontend will handle deselecting other systems
-      #
+      # Send one target ID; the frontend replaces the current selection for
+      # follow mode and the legacy `select_on_spash` setting.
       select_solar_system_id =
         if not is_nil(solar_system_id) do
           "#{solar_system_id}"

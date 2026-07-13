@@ -16,6 +16,8 @@ interface StructuresOwnersEditDialogProps {
   onSave: (updatedStuctures: StructureItem[]) => void;
 }
 
+type OwnerSuggestion = { label: string; value: string };
+
 export const SystemStructuresOwnersDialog: React.FC<StructuresOwnersEditDialogProps> = ({
   visible,
   structures,
@@ -23,13 +25,13 @@ export const SystemStructuresOwnersDialog: React.FC<StructuresOwnersEditDialogPr
   onSave,
 }) => {
   const [ownerInput, setOwnerInput] = useState('');
-  const [ownerSuggestions, setOwnerSuggestions] = useState<{ label: string; value: string }[]>([]);
+  const [ownerSuggestions, setOwnerSuggestions] = useState<OwnerSuggestion[]>([]);
 
   const { outCommand } = useMapRootState();
   const { show } = useToast();
 
   const [prevQuery, setPrevQuery] = useState('');
-  const [prevResults, setPrevResults] = useState<{ label: string; value: string }[]>([]);
+  const [prevResults, setPrevResults] = useState<OwnerSuggestion[]>([]);
   const [editData, setEditData] = useState<StructureItem[]>(structures);
 
   // Searching corporation owners via auto-complete
@@ -49,8 +51,7 @@ export const SystemStructuresOwnersDialog: React.FC<StructuresOwnersEditDialogPr
       }
 
       try {
-        // TODO fix it
-        const { results = [] } = await outCommand({
+        const { results = [] } = await outCommand<{ results?: OwnerSuggestion[] }>({
           type: OutCommand.getCorporationNames,
           data: { search: newQuery },
         });
@@ -92,7 +93,7 @@ export const SystemStructuresOwnersDialog: React.FC<StructuresOwnersEditDialogPr
     const tickerResults = await Promise.all(
       uniqueOwnerIds.map(async ownerId => {
         try {
-          const { ticker } = await outCommand({
+          const { ticker } = await outCommand<{ ticker?: string }>({
             type: OutCommand.getCorporationTicker,
             data: { corp_id: ownerId },
           });

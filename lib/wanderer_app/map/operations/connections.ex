@@ -1,7 +1,7 @@
 defmodule WandererApp.Map.Operations.Connections do
   @moduledoc """
   Operations for managing map connections, including creation, updates, and deletions.
-  Handles special cases like C1 wormhole sizing rules and unique constraint handling.
+  Handles wormhole ship-size inference, C1/C13 fallback sizing, and duplicate connections.
   """
 
   require Logger
@@ -22,14 +22,14 @@ defmodule WandererApp.Map.Operations.Connections do
 
   # System class constants
   @c1_system_class 1
-  @c4_system_class 4
   @c13_system_class 13
-  @ns_system_class 9
 
   @doc """
-  Creates a connection between two systems, applying special rules for C1, C13, and C4 wormholes.
-  Handles parsing of input parameters, validates system information, and manages
-  unique constraint violations gracefully.
+  Creates a connection between two systems.
+
+  Wormhole ship size is resolved in this order: an explicit size, the wormhole
+  type, C1/C13 class fallbacks, then Large. Duplicate connections return
+  `{:skip, :exists}`.
   """
   def create(attrs, map_id, char_id) do
     do_create(attrs, map_id, char_id)
@@ -111,9 +111,8 @@ defmodule WandererApp.Map.Operations.Connections do
     end
   end
 
-  # Determines the ship size for a connection, applying wormhole-specific rules
-  # for C1, C13, and C4⇄NS links, falling back to the caller's provided size or Large.
-  # If wormhole_type is provided (e.g., "H296"), infer ship size from it.
+  # Wormholes use the precedence documented by create/3; other connection types
+  # use the caller's value or default to Large.
   defp resolve_ship_size(type_val, ship_size_val, wormhole_type, src_info, tgt_info) do
     case parse_type(type_val) do
       @connection_type_wormhole ->
@@ -125,7 +124,7 @@ defmodule WandererApp.Map.Operations.Connections do
     end
   end
 
-  # -- Wormhole‑specific sizing rules ----------------------------------------
+  # -- Wormhole-specific sizing rules -----------------------------------------
 
   defp wormhole_ship_size(ship_size_val, wormhole_type, src, tgt) do
     # First, try to infer from wormhole_type (e.g., "H296", "C5", etc.)

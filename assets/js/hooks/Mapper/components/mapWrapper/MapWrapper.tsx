@@ -33,7 +33,8 @@ import type { PanelPosition } from '@reactflow/core';
 import { useHotkey } from '../../hooks/useHotkey';
 import { MINI_MAP_PLACEMENT_OFFSETS } from './constants.ts';
 
-// TODO: INFO - this component needs for abstract work with Map instance
+// Coordinates map events, dialogs, context menus, and persisted viewport state
+// around the ReactFlow-backed Map instance.
 export const MapWrapper = () => {
   const {
     update,
@@ -138,14 +139,15 @@ export const MapWrapper = () => {
     event => {
       switch (event.type) {
         case OutCommand.openSettings:
-          // TODO - need fix it
-          // @ts-ignore
+          // TODO: Separate local UI commands from OutCommandHandler so this
+          // branch can use typed data and return void without suppressions.
+          // @ts-expect-error -- Local command payloads are not modeled separately yet.
           setOpenSettings(event.data.system_id);
           break;
         default:
           return outCommand(event);
       }
-      // @ts-ignore
+      // @ts-expect-error -- Local commands intentionally have no backend reply.
       return new Promise(resolve => resolve(null));
     },
     [outCommand],

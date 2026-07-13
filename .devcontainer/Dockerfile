@@ -1,11 +1,11 @@
-FROM elixir:1.17-otp-27
+FROM elixir:1.17.3-otp-26
 
-RUN apt install -yq curl gnupg
-# Install OS packages and Node.js (via nodesource),
-# plus inotify-tools and yarn
+# Install OS packages and Node.js 18 (via NodeSource), plus the
+# development tools used by the repository scripts.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     curl \
+    gnupg \
     make \
     git \
     bash \
@@ -14,16 +14,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     jq \
     vim \
     net-tools \
+    netcat-openbsd \
     procps \
-    # Optionally add any other tools you need, e.g. vim, wget...
     && curl -sL https://deb.nodesource.com/setup_18.x | bash - \
     && apt-get install -y --no-install-recommends nodejs inotify-tools \
-    && npm install -g yarn \
+    && npm install -g yarn@1.22.22 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-RUN apt --fix-broken install
-
-RUN mix local.hex --force
+RUN mix local.hex --force && mix local.rebar --force
 
 WORKDIR /app

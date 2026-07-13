@@ -18,6 +18,7 @@ import { Commands } from '@/hooks/Mapper/types';
 import { PingsInterface } from '@/hooks/Mapper/components/mapInterface/components';
 import { OldSettingsDialog } from '@/hooks/Mapper/components/mapRootContent/components/OldSettingsDialog.tsx';
 import { TopSearch } from '@/hooks/Mapper/components/mapRootContent/components/TopSearch';
+import { TopbarMenu } from '@/hooks/Mapper/components/topbar/TopbarMenu.tsx';
 import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 
 export const MapRootContent = () => {
@@ -30,17 +31,18 @@ export const MapRootContent = () => {
   const { handleHideCharacterActivity } = useCharacterActivityHandlers();
 
   const themeClass = `${interfaceSettings.theme ?? 'default'}-theme`;
+  const isPathfinderTheme = interfaceSettings.theme === AvailableThemes.pathfinder;
   const themeRootRef = useRef<HTMLDivElement>(null);
   const { setAppendTo } = useContext(PrimeReactContext);
 
   useLayoutEffect(() => {
     // PrimeReact portals default to document.body. Only Pathfinder overlays need
     // to move inside the scoped theme root; Default keeps the existing behavior.
-    const appendTarget = interfaceSettings.theme === AvailableThemes.pathfinder ? themeRootRef.current : null;
+    const appendTarget = isPathfinderTheme ? themeRootRef.current : null;
     setAppendTo?.(appendTarget);
 
     return () => setAppendTo?.(null);
-  }, [interfaceSettings.theme, setAppendTo]);
+  }, [isPathfinderTheme, setAppendTo]);
 
   const [showOnTheMap, setShowOnTheMap] = useState(false);
   const [showMapSettings, setShowMapSettings] = useState(false);
@@ -68,7 +70,39 @@ export const MapRootContent = () => {
   return (
     <div ref={themeRootRef} className={themeClass}>
       <Layout map={<MapWrapper />}>
-        {!isShowMenu ? (
+        {isPathfinderTheme ? (
+          // Pathfinder chrome has no RightBar: every action lives in the header
+          // (search + pings inline, everything else inside TopbarMenu).
+          <div className="absolute top-0 left-14 w-[calc(100%-3.5rem)] h-[calc(100%-3.5rem)] pointer-events-none">
+            <Topbar
+              menu={
+                <TopbarMenu
+                  onShowOnTheMap={handleShowOnTheMap}
+                  onShowMapSettings={handleShowMapSettings}
+                  onShowTrackingDialog={handleShowTrackingDialog}
+                  onShowWormholesReference={handleShowWormholesReference}
+                />
+              }
+            >
+              <div className="flex items-center">
+                <TopSearch
+                  customBtn={open => (
+                    <button
+                      className="btn bg-transparent text-gray-400 hover:text-white border-transparent hover:bg-transparent px-2 py-1 h-auto min-h-auto"
+                      type="button"
+                      aria-label="Search"
+                      onClick={open}
+                    >
+                      <i className="pi pi-search"></i>
+                    </button>
+                  )}
+                />
+                <PingsInterface />
+              </div>
+            </Topbar>
+            {mapInterface}
+          </div>
+        ) : !isShowMenu ? (
           <div className="absolute top-0 left-14 w-[calc(100%-3.5rem)] h-[calc(100%-3.5rem)] pointer-events-none">
             <div className="absolute top-0 left-0 w-[calc(100%-3.5rem)] h-full pointer-events-none">
               <Topbar />

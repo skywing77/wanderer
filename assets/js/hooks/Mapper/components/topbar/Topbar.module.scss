@@ -14,7 +14,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 32px;
+  // Tall enough for the 35px character portraits and the 33px ping button.
+  height: 40px;
   padding: 0 10px;
   border-bottom: 1px solid var(--pf-gray-dark);
 }
@@ -65,12 +66,26 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border: 1px solid var(--pf-gray);
   border-radius: 2px;
   background: transparent;
-  color: var(--pf-gray-light);
-  cursor: not-allowed;
-  opacity: 0.5;
+  color: var(--pf-gray-lighter);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+
+  &:hover {
+    border-color: var(--pf-teal-lighter);
+    background: var(--pf-teal-darker);
+    color: var(--pf-gray-lightest);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--pf-blue);
+    outline-offset: -2px;
+  }
 }

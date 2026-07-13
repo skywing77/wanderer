@@ -4,12 +4,17 @@ import { OutCommand } from '@/hooks/Mapper/types';
 import { WithChildren } from '@/hooks/Mapper/types/common.ts';
 import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import clsx from 'clsx';
-import { useCallback, useMemo } from 'react';
+import { ReactNode, useCallback, useMemo } from 'react';
 import { Characters } from '../characters/Characters';
 import { MapTabs } from './MapTabs';
 import classes from './Topbar.module.scss';
 
-const Topbar = ({ children }: WithChildren) => {
+interface TopbarProps extends WithChildren {
+  // Pathfinder-theme header menu (TopbarMenu); the Default layout ignores it.
+  menu?: ReactNode;
+}
+
+const Topbar = ({ children, menu }: TopbarProps) => {
   const {
     data: { characters, userCharacters, map_slug, availableMaps },
     outCommand,
@@ -52,10 +57,7 @@ const Topbar = ({ children }: WithChildren) => {
               <Characters data={charsToShow} />
             </div>
             {children}
-            {/* Reserved for P2-5: wire up the RightBar -> header menu migration. */}
-            <button type="button" className={classes.MenuToggle} aria-label="Menu" disabled>
-              <i className="pi pi-bars" />
-            </button>
+            {menu}
           </div>
         </div>
 

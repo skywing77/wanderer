@@ -150,12 +150,22 @@ describe('Topbar Pathfinder two-row layout', () => {
     expect(headerActions?.contains(legacyActions)).toBe(true);
   });
 
-  it('reserves an inert menu-toggle placeholder for P2-5', () => {
+  it('renders the header menu slot at the end of the header actions', () => {
     setMapperState(AvailableThemes.pathfinder);
-    act(() => root.render(<Topbar />));
+    act(() => root.render(<Topbar menu={<button type="button" data-testid="header-menu" aria-label="Menu" />} />));
 
-    const menuToggle = container.querySelector('button[aria-label="Menu"]');
+    const headerActions = container.querySelector('.HeaderActions');
+    const menuToggle = container.querySelector('[data-testid="header-menu"]');
+
     expect(menuToggle).not.toBeNull();
-    expect(menuToggle?.hasAttribute('disabled')).toBe(true);
+    expect(headerActions?.contains(menuToggle)).toBe(true);
+    expect(headerActions?.lastElementChild).toBe(menuToggle);
+  });
+
+  it('ignores the menu slot in the Default layout', () => {
+    setMapperState(AvailableThemes.default);
+    act(() => root.render(<Topbar menu={<button type="button" data-testid="header-menu" aria-label="Menu" />} />));
+
+    expect(container.querySelector('[data-testid="header-menu"]')).toBeNull();
   });
 });

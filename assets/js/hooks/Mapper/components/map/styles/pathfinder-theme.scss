@@ -8,6 +8,69 @@ $homeAlpha: rgba(197, 253, 67, 0.32);
 $homeDark30: color.adjust($homeBase, $lightness: -30%);
 
 .pathfinder-theme {
+  /* Pathfinder v2.2.4 palette from sass/_colors.scss. */
+  --pf-bg: #05050a;
+  --pf-black: black;
+  --pf-white: white;
+
+  --pf-gray-lightest: #eaeaea;
+  --pf-gray-lighter: #adadad;
+  --pf-gray-light: #63676a;
+  --pf-gray: #3c3f41;
+  --pf-gray-dark: #313335;
+  --pf-gray-darker: #2b2b2b;
+  --pf-gray-darkest: #1d1d1d;
+
+  --pf-blue-lighter: #57889c;
+  --pf-blue: #428bca;
+  --pf-blue-dark: #316490;
+
+  --pf-teal-lightest: #6caead;
+  --pf-teal-lighter: #568a89;
+  --pf-teal: #477372;
+  --pf-teal-dark: #375959;
+  --pf-teal-darker: #212c30;
+  --pf-teal-darkest: #1b2326;
+
+  --pf-green-light: #66c84f;
+  --pf-green: #5cb85c;
+  --pf-green-dark: #4f9e4f;
+
+  --pf-red: #d9534f;
+  --pf-red-dark: #a52521;
+  --pf-red-darker: #58100d;
+  --pf-red-darkest: #430c0a;
+
+  --pf-indigo-light: #9fa8da;
+  --pf-indigo: #7986cb;
+  --pf-indigo-dark: #5c6bc0;
+  --pf-indigo-darkest: #313966;
+
+  --pf-orange-light: #f0ad4e;
+  --pf-orange: #e28a0d;
+  --pf-orange-dark: #c2760c;
+
+  --pf-yellow-lighter: #ffffbb;
+  --pf-yellow: #e2ce48;
+  --pf-yellow-dark: #c8b847;
+
+  --pf-pink-light: #e88ce7;
+  --pf-pink: #e06fdf;
+  --pf-pink-dark: #d747d6;
+  --pf-pink-darker: #782d77;
+
+  --pf-purple-dark: #3e264e;
+
+  --pf-aqua-light: #44be99;
+  --pf-aqua: #44aa82;
+
+  /* Pathfinder system occupancy states. */
+  --pf-status-friendly: var(--pf-blue);
+  --pf-status-occupied: var(--pf-orange);
+  --pf-status-hostile: var(--pf-red);
+  --pf-status-empty: var(--pf-green);
+  --pf-status-unscanned: var(--pf-teal-lighter);
+
   /* -- Override values from the default theme -- */
   --rf-bg-color: #000000;
   --rf-soft-bg-color: #282828;

@@ -65,5 +65,13 @@ before writing PNG files; never save an unmasked frame to disk.
 All files were inspected after capture. The portrait area is replaced before
 PNG encoding, and no character name or account identifier is visible.
 
+## Pathfinder As-Is Capture Set
+
+`pathfinder-asis/` repeats the same eight filenames, viewport, map data,
+selection, and window geometry after changing only Theme to Pathfinder.
+Automatic character tracking was disabled before capture so the scene cannot
+gain location systems between themes. See [`COVERAGE.md`](COVERAGE.md) for the
+surface-by-surface assessment.
+
 Initial quality results and known repository failures are recorded in
 [`quality-baseline.md`](quality-baseline.md).

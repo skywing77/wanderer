@@ -1,0 +1,8 @@
+.pathfinder-theme {
+  background-color: var(--pf-bg);
+  color: var(--pf-gray-lighter);
+
+  [data-window-id] {
+    background-color: var(--pf-gray-darkest);
+  }
+}

@@ -5,4 +5,189 @@
   [data-window-id] {
     background-color: var(--pf-gray-darkest);
   }
+
+  .p-dialog {
+    background-color: var(--pf-gray-darkest);
+    border: 1px solid var(--pf-gray);
+    border-radius: 2px;
+    color: var(--pf-gray-lighter);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 55%);
+  }
+
+  .p-dialog .p-dialog-header {
+    // The existing PrimeReact fix pins this background with !important.
+    background-color: var(--pf-teal-darkest) !important;
+    border-bottom: 1px solid var(--pf-teal-dark);
+    color: var(--pf-gray-lightest);
+  }
+
+  .p-dialog .p-dialog-content,
+  .p-dialog .p-dialog-footer {
+    background-color: var(--pf-gray-darkest);
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-dialog .p-dialog-header-icon {
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-dialog .p-dialog-header-icon:hover {
+    background-color: var(--pf-teal-darker);
+    color: var(--pf-white);
+  }
+
+  .p-dropdown {
+    background-color: var(--pf-gray-darker);
+    border-color: var(--pf-gray);
+    color: var(--pf-gray-lightest);
+  }
+
+  .p-dropdown:not(.p-disabled):hover {
+    border-color: var(--pf-teal-lighter);
+  }
+
+  .p-dropdown:not(.p-disabled).p-focus {
+    border-color: var(--pf-blue);
+    box-shadow: 0 0 0 1px var(--pf-blue-dark);
+  }
+
+  .p-dropdown .p-dropdown-label,
+  .p-dropdown .p-dropdown-trigger {
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-dropdown-panel {
+    background-color: var(--pf-gray-darker);
+    border: 1px solid var(--pf-gray);
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-dropdown-panel .p-dropdown-header {
+    background-color: var(--pf-teal-darkest);
+    border-bottom: 1px solid var(--pf-teal-dark);
+  }
+
+  .p-dropdown-panel .p-dropdown-items .p-dropdown-item {
+    background-color: transparent;
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+    background-color: var(--pf-teal-dark);
+    color: var(--pf-white);
+  }
+
+  .p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover,
+  .p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled).p-focus {
+    background-color: var(--pf-gray-dark);
+    color: var(--pf-gray-lightest);
+  }
+
+  .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warning):not(
+      .p-button-danger
+    ):not(.p-button-help) {
+    background-color: var(--pf-teal-dark);
+    border-color: var(--pf-teal);
+    color: var(--pf-gray-lightest);
+  }
+
+  .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warning):not(
+      .p-button-danger
+    ):not(.p-button-help):not(:disabled):hover {
+    background-color: var(--pf-teal);
+    border-color: var(--pf-teal-lightest);
+  }
+
+  .p-button.p-button-outlined:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(
+      .p-button-warning
+    ):not(.p-button-danger):not(.p-button-help),
+  .p-button.p-button-text:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(
+      .p-button-warning
+    ):not(.p-button-danger):not(.p-button-help) {
+    background-color: transparent;
+    color: var(--pf-teal-lightest);
+  }
+
+  .p-button.p-button-text:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(
+      .p-button-warning
+    ):not(.p-button-danger):not(.p-button-help) {
+    border-color: transparent;
+  }
+
+  .p-button:focus {
+    box-shadow: 0 0 0 1px var(--pf-blue-dark);
+  }
+
+  .p-inputtext:not(.p-dropdown-label) {
+    background-color: var(--pf-gray-darker);
+    border-color: var(--pf-gray);
+    color: var(--pf-gray-lightest);
+    caret-color: var(--pf-gray-lightest);
+  }
+
+  .p-inputtext:not(.p-dropdown-label)::placeholder {
+    color: var(--pf-gray-light);
+  }
+
+  .p-inputtext:not(.p-dropdown-label):enabled:hover {
+    border-color: var(--pf-teal-lighter);
+  }
+
+  .p-inputtext:not(.p-dropdown-label):enabled:focus {
+    border-color: var(--pf-blue);
+    box-shadow: 0 0 0 1px var(--pf-blue-dark);
+  }
+
+  .p-datatable .p-datatable-header,
+  .p-datatable .p-datatable-footer,
+  .p-datatable .p-datatable-thead > tr > th {
+    background-color: var(--pf-teal-darkest);
+    border-color: var(--pf-gray);
+    color: var(--pf-gray-lightest);
+  }
+
+  .p-datatable .p-datatable-tbody > tr {
+    background-color: var(--pf-gray-darkest);
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-datatable .p-datatable-tbody > tr.p-row-odd {
+    background-color: var(--pf-gray-darker);
+  }
+
+  .p-datatable .p-datatable-tbody > tr > td {
+    border-color: var(--pf-gray);
+  }
+
+  .p-datatable .p-datatable-tbody > tr:not(.p-highlight):hover {
+    background-color: var(--pf-gray-dark);
+  }
+
+  .p-datatable .p-datatable-tbody > tr.p-highlight {
+    background-color: var(--pf-teal-dark);
+    color: var(--pf-white);
+  }
+
+  .p-tooltip .p-tooltip-text {
+    background-color: var(--pf-teal-darkest);
+    border: 1px solid var(--pf-teal-dark);
+    color: var(--pf-gray-lightest);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 45%);
+  }
+
+  .p-tooltip.p-tooltip-top .p-tooltip-arrow {
+    border-top-color: var(--pf-teal-darkest);
+  }
+
+  .p-tooltip.p-tooltip-right .p-tooltip-arrow {
+    border-right-color: var(--pf-teal-darkest);
+  }
+
+  .p-tooltip.p-tooltip-bottom .p-tooltip-arrow {
+    border-bottom-color: var(--pf-teal-darkest);
+  }
+
+  .p-tooltip.p-tooltip-left .p-tooltip-arrow {
+    border-left-color: var(--pf-teal-darkest);
+  }
 }

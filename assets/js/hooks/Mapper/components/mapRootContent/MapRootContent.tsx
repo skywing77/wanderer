@@ -1,9 +1,10 @@
 import Topbar from '@/hooks/Mapper/components/topbar/Topbar.tsx';
+import { PrimeReactContext } from 'primereact/api';
 import { MapInterface } from '@/hooks/Mapper/components/mapInterface/MapInterface.tsx';
 import Layout from '@/hooks/Mapper/components/layout/Layout.tsx';
 import { MapWrapper } from '@/hooks/Mapper/components/mapWrapper/MapWrapper.tsx';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
 import { OnTheMap, RightBar } from '@/hooks/Mapper/components/mapRootContent/components';
 import { MapContextMenu } from '@/hooks/Mapper/components/mapRootContent/components/MapContextMenu/MapContextMenu.tsx';
 import { useSkipContextMenu } from '@/hooks/Mapper/hooks/useSkipContextMenu';
@@ -17,6 +18,7 @@ import { Commands } from '@/hooks/Mapper/types';
 import { PingsInterface } from '@/hooks/Mapper/components/mapInterface/components';
 import { OldSettingsDialog } from '@/hooks/Mapper/components/mapRootContent/components/OldSettingsDialog.tsx';
 import { TopSearch } from '@/hooks/Mapper/components/mapRootContent/components/TopSearch';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 
 export interface MapRootContentProps {}
 
@@ -31,6 +33,17 @@ export const MapRootContent = ({}: MapRootContentProps) => {
   const { handleHideCharacterActivity } = useCharacterActivityHandlers();
 
   const themeClass = `${interfaceSettings.theme ?? 'default'}-theme`;
+  const themeRootRef = useRef<HTMLDivElement>(null);
+  const { setAppendTo } = useContext(PrimeReactContext);
+
+  useLayoutEffect(() => {
+    // PrimeReact portals default to document.body. Only Pathfinder overlays need
+    // to move inside the scoped theme root; Default keeps the existing behavior.
+    const appendTarget = interfaceSettings.theme === AvailableThemes.pathfinder ? themeRootRef.current : null;
+    setAppendTo?.(appendTarget);
+
+    return () => setAppendTo?.(null);
+  }, [interfaceSettings.theme, setAppendTo]);
 
   const [showOnTheMap, setShowOnTheMap] = useState(false);
   const [showMapSettings, setShowMapSettings] = useState(false);
@@ -55,7 +68,7 @@ export const MapRootContent = ({}: MapRootContentProps) => {
   useSkipContextMenu();
 
   return (
-    <div className={themeClass}>
+    <div ref={themeRootRef} className={themeClass}>
       <Layout map={<MapWrapper />}>
         {!isShowMenu ? (
           <div className="absolute top-0 left-14 w-[calc(100%-3.5rem)] h-[calc(100%-3.5rem)] pointer-events-none">

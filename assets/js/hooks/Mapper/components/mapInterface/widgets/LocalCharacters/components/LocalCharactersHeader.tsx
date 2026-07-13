@@ -28,7 +28,9 @@ export const LocalCharactersHeader: React.FC<LocalCharactersHeaderProps> = ({
 
   return (
     <div className="flex w-full items-center text-xs justify-between" ref={headerRef}>
-      <div className="flex-shrink-0 select-none mr-2">Local{showList ? ` [${sortedCount}]` : ''}</div>
+      <div data-widget-title className="flex-shrink-0 select-none mr-2">
+        Local{showList ? ` [${sortedCount}]` : ''}
+      </div>
       <LayoutEventBlocker className="flex items-center gap-2 justify-end">
         <div className="flex items-center gap-2">
           {showOffline && (

@@ -1,9 +1,50 @@
 .root {
-
 }
 
 .Header {
   height: 28px;
   min-height: 28px;
   max-height: 28px;
+}
+
+:global(.pathfinder-theme) .root {
+  background-color: var(--pf-gray-darkest);
+  border: 1px solid var(--pf-gray);
+  border-radius: 3px;
+  box-shadow: 0 2px 8px var(--pf-gray-darkest);
+}
+
+:global(.pathfinder-theme) .Header {
+  height: 26px;
+  min-height: 26px;
+  max-height: 26px;
+  align-items: center;
+  overflow: hidden;
+  background-color: var(--pf-teal-darkest);
+  border-bottom: 1px solid var(--pf-teal-dark);
+  color: var(--pf-gray-lightest);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:global(.pathfinder-theme) .Header > * {
+  min-width: 0;
+}
+
+:global(.pathfinder-theme) .Header [data-widget-title],
+:global(.pathfinder-theme) .Header [data-widget-title] > :first-child,
+:global(.pathfinder-theme) .Header [data-widget-title] > :first-child > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:global(.pathfinder-theme) .Header label {
+  text-transform: none;
 }

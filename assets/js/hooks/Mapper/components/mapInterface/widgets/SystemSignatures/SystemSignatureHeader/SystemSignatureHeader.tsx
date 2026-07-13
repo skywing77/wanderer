@@ -46,7 +46,7 @@ export const SystemSignaturesHeader = ({
   return (
     <div ref={containerRef} className="w-full">
       <div className="flex justify-between items-center text-xs w-full h-full">
-        <div className="flex justify-between items-center gap-1">
+        <div data-widget-title className="flex justify-between items-center gap-1">
           {!isCompact && (
             <div className="flex whitespace-nowrap text-ellipsis overflow-hidden text-stone-400">
               {sigCount ? `[${sigCount}] ` : ''}Signatures {isNotSelectedSystem ? '' : 'in'}

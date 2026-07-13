@@ -35,8 +35,10 @@ export const SystemInfo = () => {
       label={
         !isNotSelectedSystem && (
           <div className="flex justify-between items-center text-xs h-full w-full">
-            <div className="flex gap-1">
-              <SystemView systemId={systemId} className="select-none text-center" hideRegion />
+            <div className="flex gap-1 min-w-0">
+              <div data-widget-title>
+                <SystemView systemId={systemId} className="select-none text-center" hideRegion />
+              </div>
               <LayoutEventBlocker className="flex gap-1 items-center">
                 <WdImgButton className={PrimeIcons.COPY} onClick={copySystemNameToClipboard} />
                 <WdImgButton

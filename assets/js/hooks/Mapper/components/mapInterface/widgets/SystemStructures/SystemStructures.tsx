@@ -52,16 +52,16 @@ export const SystemStructures: React.FC = () => {
   );
 
   const handleSave = (updatedStructures: StructureItem[]) => {
-    handleUpdateStructures(updatedStructures)
-  }
+    handleUpdateStructures(updatedStructures);
+  };
 
   const handleOpenDialog = useCallback(() => {
-    setShowEditDialog(true)
-  }, [])
+    setShowEditDialog(true);
+  }, []);
 
   const handleCloseDialog = useCallback(() => {
-    setShowEditDialog(false)
-    }, [])
+    setShowEditDialog(false);
+  }, []);
 
   const handlePasteTimer = useCallback(async () => {
     try {
@@ -75,7 +75,7 @@ export const SystemStructures: React.FC = () => {
   function renderWidgetLabel() {
     return (
       <div className="flex justify-between items-center text-xs w-full h-full" ref={labelRef}>
-        <div className="flex justify-between items-center gap-1">
+        <div data-widget-title className="flex justify-between items-center gap-1">
           {!isCompact && (
             <div className="flex whitespace-nowrap text-ellipsis overflow-hidden text-stone-400">
               Structures

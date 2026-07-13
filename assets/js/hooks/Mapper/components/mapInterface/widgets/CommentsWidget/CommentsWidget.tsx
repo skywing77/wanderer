@@ -47,7 +47,7 @@ export const CommentsWidget = () => {
       contentClassName="my-1"
       label={
         <div ref={containerRef} className="flex justify-between items-center gap-1 text-xs w-full">
-          <div className="flex items-center gap-1">
+          <div data-widget-title className="flex items-center gap-1">
             {!isCompact && (
               <div className="flex whitespace-nowrap text-ellipsis overflow-hidden text-stone-400">
                 Comments {isNotSelectedSystem ? '' : 'in'}

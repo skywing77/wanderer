@@ -32,7 +32,7 @@ export const KillsHeader: React.FC<KillsHeaderProps> = ({ systemId, onOpenSettin
 
   return (
     <div className="flex w-full items-center justify-between text-xs" ref={headerRef}>
-      <div className="flex items-center gap-1">
+      <div data-widget-title className="flex items-center gap-1">
         <div className="text-stone-400">
           Kills
           {systemId && !showAll && ' in '}

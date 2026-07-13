@@ -193,7 +193,9 @@ export const RoutesWidgetComp = ({ title, renderContent }: RoutesWidgetCompProps
     <Widget
       label={
         <div className="flex justify-between items-center text-xs w-full" ref={ref}>
-          <div className="select-none flex items-center gap-2">{title}</div>
+          <div data-widget-title className="select-none flex items-center gap-2">
+            {title}
+          </div>
           <LayoutEventBlocker className="flex items-center gap-2">
             {addHubCommand && (
               <WdImgButton

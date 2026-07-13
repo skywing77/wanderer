@@ -51,5 +51,19 @@ connections, selected system, and widget layout when switching themes. Mask the
 top-right character portrait and any character or account identifiers in memory
 before writing PNG files; never save an unmasked frame to disk.
 
+## Default Capture Set
+
+`default/` contains the eight Default-theme evidence images:
+
+- `full-layout.png` and `map-canvas.png` capture the complete scene and map.
+- `widget-info.png`, `widget-signatures.png`, `widget-local.png`, and
+  `widget-routes.png` isolate the four required widgets.
+- `map-settings-dialog.png` records the Common tab with Theme set to Default.
+- `topbar-rightbar.png` preserves only the application chrome in its original
+  viewport positions.
+
+All files were inspected after capture. The portrait area is replaced before
+PNG encoding, and no character name or account identifier is visible.
+
 Initial quality results and known repository failures are recorded in
 [`quality-baseline.md`](quality-baseline.md).

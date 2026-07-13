@@ -5,10 +5,10 @@ module.exports = {
   moduleDirectories: ['node_modules', 'js'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/js/$1',
-    '\.scss$': 'identity-obj-proxy', // Mock SCSS files
+    '\\.scss$': 'identity-obj-proxy',
   },
   transform: {
-    '^.+\.(ts|tsx)$': 'ts-jest',
-    '^.+\.(js|jsx)$': 'babel-jest', // Add babel-jest for JS/JSX files if needed
+    '^.+\\.(ts|tsx)$': 'ts-jest',
+    '^.+\\.(js|jsx)$': 'babel-jest',
   },
 };

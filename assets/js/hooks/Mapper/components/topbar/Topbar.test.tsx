@@ -98,3 +98,64 @@ describe('Topbar map tabs', () => {
     expect(container.querySelector('header')).toBeNull();
   });
 });
+
+describe('Topbar Pathfinder two-row layout', () => {
+  it('renders a header row (logo + current map name) above a separate map-tabs row', () => {
+    setMapperState(AvailableThemes.pathfinder);
+    act(() => root.render(<Topbar />));
+
+    const header = container.querySelector('header');
+    const headerRow = container.querySelector('.HeaderRow');
+    const mapTabsNav = container.querySelector('nav[aria-label="Maps"]');
+
+    expect(header).not.toBeNull();
+    expect(headerRow).not.toBeNull();
+    expect(mapTabsNav).not.toBeNull();
+    // The map-tabs row must be a sibling of (not nested inside) the header row.
+    expect(headerRow?.contains(mapTabsNav)).toBe(false);
+    expect(container.querySelector('.MapName')?.textContent).toBe('Source Map');
+  });
+
+  it('falls back to the raw slug when the current map is missing from availableMaps', () => {
+    mockedUseMapRootState.mockReturnValue({
+      data: {
+        characters: [],
+        userCharacters: [],
+        map_slug: 'unlisted-map',
+        availableMaps: maps,
+      },
+      outCommand: jest.fn().mockResolvedValue(undefined),
+      storedSettings: { interfaceSettings: { theme: AvailableThemes.pathfinder } },
+    } as unknown as ReturnType<typeof useMapRootState>);
+    act(() => root.render(<Topbar />));
+
+    expect(container.querySelector('.MapName')?.textContent).toBe('unlisted-map');
+  });
+
+  it('keeps the existing header actions (children) reachable next to the character strip', () => {
+    setMapperState(AvailableThemes.pathfinder);
+    act(() =>
+      root.render(
+        <Topbar>
+          <div data-testid="legacy-header-actions">search/pings/menu</div>
+        </Topbar>,
+      ),
+    );
+
+    const headerActions = container.querySelector('.HeaderActions');
+    const legacyActions = container.querySelector('[data-testid="legacy-header-actions"]');
+
+    expect(headerActions).not.toBeNull();
+    expect(legacyActions).not.toBeNull();
+    expect(headerActions?.contains(legacyActions)).toBe(true);
+  });
+
+  it('reserves an inert menu-toggle placeholder for P2-5', () => {
+    setMapperState(AvailableThemes.pathfinder);
+    act(() => root.render(<Topbar />));
+
+    const menuToggle = container.querySelector('button[aria-label="Menu"]');
+    expect(menuToggle).not.toBeNull();
+    expect(menuToggle?.hasAttribute('disabled')).toBe(true);
+  });
+});

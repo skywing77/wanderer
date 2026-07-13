@@ -1,0 +1,76 @@
+// Pathfinder-theme two-row header (brand/character row + map tabs row).
+// Default theme keeps its original Tailwind-only markup in Topbar.tsx and
+// never references these classes.
+.Header {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--pf-gray-darkest);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 40%);
+}
+
+.HeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--pf-gray-dark);
+}
+
+.Brand {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.BrandMark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--pf-teal-dark);
+  color: var(--pf-gray-lightest);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.MapName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--pf-gray-lightest);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.HeaderActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.MenuToggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--pf-gray);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--pf-gray-light);
+  cursor: not-allowed;
+  opacity: 0.5;
+}

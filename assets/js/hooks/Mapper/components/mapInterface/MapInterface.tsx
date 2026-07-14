@@ -4,6 +4,7 @@ import { DEFAULT_WIDGETS } from '@/hooks/Mapper/components/mapInterface/constant
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { AvailableThemes, WindowsMode } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import { DockContainer } from './DockContainer.tsx';
+import dockStyles from './DockContainer.module.scss';
 
 export const MapInterface = () => {
   const {
@@ -36,7 +37,13 @@ export const MapInterface = () => {
       <DockContainer
         ratio={mapSettings.dockRatio ?? 0.3}
         onRatioChange={dockRatio => mapSettingsUpdate({ ...mapSettings, dockRatio })}
-      />
+      >
+        {items.map(item => (
+          <div key={item.id} className={dockStyles.panel}>
+            {item.content(item)}
+          </div>
+        ))}
+      </DockContainer>
     );
   }
 

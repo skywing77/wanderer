@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import styles from './DockContainer.module.scss';
 
 const MIN_DOCK_RATIO = 0.2;
@@ -9,9 +9,10 @@ const getBoundedDockRatio = (ratio: number) => Math.min(MAX_DOCK_RATIO, Math.max
 type DockContainerProps = {
   ratio: number;
   onRatioChange: (ratio: number) => void;
+  children?: ReactNode;
 };
 
-export const DockContainer = ({ ratio, onRatioChange }: DockContainerProps) => {
+export const DockContainer = ({ ratio, onRatioChange, children }: DockContainerProps) => {
   const dockRef = useRef<HTMLDivElement>(null);
   const cleanupListenersRef = useRef<() => void>();
 
@@ -58,6 +59,7 @@ export const DockContainer = ({ ratio, onRatioChange }: DockContainerProps) => {
         aria-orientation="horizontal"
         onPointerDown={handlePointerDown}
       />
+      <div className={styles.grid}>{children}</div>
     </section>
   );
 };

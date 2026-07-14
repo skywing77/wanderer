@@ -77,9 +77,30 @@ were reviewed live in that session and intentionally not archived.
   pending: expect only Settings / Imperial Space / Dock menu in the hamburger.
 - **Tab-switch stress**: 5+ consecutive map switches (socket stability /
   memory warnings) not exercised in the orchestrator session.
-- **ESC re-test in runtime** after this commit (see finding 2): open the
-  hamburger, press ESC immediately; then repeat after clicking the map canvas
-  first.
+- ~~**ESC re-test in runtime** after this commit (see finding 2)~~ — done, see
+  the runtime re-test addendum below.
+
+## Runtime ESC re-test addendum (orchestrator, post-P2-6 build)
+
+Re-tested in the real browser against the P2-6 build (dev bundle rebuilt in
+the container). **The bug is real and still reproduces at runtime**, despite
+the passing component-level test:
+
+- Opened the hamburger menu; `document.activeElement` was the PrimeReact menu
+  list (`ul.p-menu-list`, tabIndex 0) — focus is where it should be.
+- ArrowDown navigated the list (`aria-activedescendant` updated, first item
+  focused) — so trusted keyboard events do reach PrimeReact's list keydown
+  handler.
+- Escape (pressed twice, before and after arrow navigation) did not close the
+  menu; it stayed mounted for seconds. No other PrimeReact overlay was visible
+  (checked `.p-overlaypanel`/`.p-dialog`/`.p-dropdown-panel`/`.p-tooltip`), so
+  the ESC-priority single-winner theory does not apply here.
+- Conclusion: jsdom/component behavior and real-browser behavior diverge
+  inside PrimeReact's ESC handling (suspect: the global ESC registry vs the
+  pathfinder theme's custom `appendTo` target set in `MapRootContent.tsx`, or
+  PrimeReactContext wiring). Outside-click close works, so impact is minor.
+- **Deferred to P5-5 (dialog/overlay polish task)** with these diagnostics;
+  do not re-attempt inside Phase 2.
 
 ## Gate results for P2-6 (worker session)
 

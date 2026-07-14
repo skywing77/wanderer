@@ -100,7 +100,7 @@ describe('Topbar map tabs', () => {
 });
 
 describe('Topbar Pathfinder two-row layout', () => {
-  it('renders a header row (logo + current map name) above a separate map-tabs row', () => {
+  it('renders a header row above a separate map-tabs row', () => {
     setMapperState(AvailableThemes.pathfinder);
     act(() => root.render(<Topbar />));
 
@@ -113,23 +113,21 @@ describe('Topbar Pathfinder two-row layout', () => {
     expect(mapTabsNav).not.toBeNull();
     // The map-tabs row must be a sibling of (not nested inside) the header row.
     expect(headerRow?.contains(mapTabsNav)).toBe(false);
-    expect(container.querySelector('.MapName')?.textContent).toBe('Source Map');
   });
 
-  it('falls back to the raw slug when the current map is missing from availableMaps', () => {
-    mockedUseMapRootState.mockReturnValue({
-      data: {
-        characters: [],
-        userCharacters: [],
-        map_slug: 'unlisted-map',
-        availableMaps: maps,
-      },
-      outCommand: jest.fn().mockResolvedValue(undefined),
-      storedSettings: { interfaceSettings: { theme: AvailableThemes.pathfinder } },
-    } as unknown as ReturnType<typeof useMapRootState>);
+  it('keeps the left of the header row clear for the LiveView top controls', () => {
+    setMapperState(AvailableThemes.pathfinder);
     act(() => root.render(<Topbar />));
 
-    expect(container.querySelector('.MapName')?.textContent).toBe('unlisted-map');
+    const headerRow = container.querySelector('.HeaderRow');
+    const spacer = container.querySelector('.HeaderSpacer');
+
+    // The LiveView map picker overlays this area from outside the theme root;
+    // the React header must not render content (like the old brand block)
+    // underneath it.
+    expect(spacer).not.toBeNull();
+    expect(headerRow?.firstElementChild).toBe(spacer);
+    expect(spacer?.textContent).toBe('');
   });
 
   it('keeps the existing header actions (children) reachable next to the character strip', () => {

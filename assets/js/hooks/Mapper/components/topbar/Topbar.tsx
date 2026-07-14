@@ -32,25 +32,13 @@ const Topbar = ({ children, menu }: TopbarProps) => {
     [outCommand],
   );
 
-  const currentMapName = useMemo(() => {
-    if (!map_slug) {
-      return '';
-    }
-    return availableMaps.find(map => map.slug === map_slug)?.name ?? map_slug;
-  }, [availableMaps, map_slug]);
-
   if (interfaceSettings.theme === AvailableThemes.pathfinder) {
     return (
       <header className={clsx(classes.Header, 'pointer-events-auto')}>
         <div className={classes.HeaderRow}>
-          <div className={classes.Brand}>
-            <span className={classes.BrandMark} aria-hidden="true">
-              W
-            </span>
-            <span className={classes.MapName} title={currentMapName || undefined}>
-              {currentMapName}
-            </span>
-          </div>
+          {/* The LiveView-rendered top controls (sidebar toggle + map picker)
+              overlay this area from outside the theme root; keep it clear. */}
+          <div className={classes.HeaderSpacer} aria-hidden="true" />
 
           <div className={classes.HeaderActions}>
             <div className="flex gap-1 items-center">

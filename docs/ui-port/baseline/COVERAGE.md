@@ -14,8 +14,11 @@ selection, zoom, and widget geometry are unchanged; only Theme differs.
 | Info and Signatures | Applied | [Info](../progress/phase1/widget-info.png) / [Signatures](../progress/phase1/widget-signatures.png) | Both windows use the compact Pathfinder titlebar, border, and dark panel treatment. |
 | Local and Routes | Applied | [Local](../progress/phase1/widget-local.png) / [Routes](../progress/phase1/widget-routes.png) | Both windows use the Pathfinder frame while preserving their existing content and empty states. |
 | Map settings dialog | Applied | [Default](default/map-settings-dialog.png) / [Phase 1](../progress/phase1/map-settings-dialog.png) | The dialog shell, header, border, inputs, buttons, dropdown, and related overlays use the scoped Pathfinder skin. |
-| Topbar and RightBar | Not applied | [Default](default/topbar-rightbar.png) / [Phase 1](../progress/phase1/topbar-rightbar.png) | Navigation chrome and icons remain visually identical outside the themed map root. |
+| Topbar and RightBar | Applied | [P2-4 note](../notes/P2-4-topbar-inventory.md) / [P2-5 note](../notes/P2-5-rightbar-inventory.md) / [P2-6 verification](../notes/P2-6-phase2-verification.md) | Pathfinder-only two-row header (actions row + map-tabs row) with the header hamburger menu hosting every former RightBar/MapContextMenu action; RightBar is not rendered in the pathfinder theme. Default keeps the original single-row nav and RightBar unchanged. |
 
-Phase 1 extends the earlier map-surface treatment to the application background,
-widget frames, and PrimeReact dialog controls. Topbar and RightBar restructuring
-remain work for a later phase.
+Phase 1 extended the earlier map-surface treatment to the application
+background, widget frames, and PrimeReact dialog controls. Phase 2 (P2-2..P2-6)
+added the map tabs, restructured the Topbar into the two-row pathfinder header,
+and relocated the RightBar actions into the header menu — evidence lives in the
+Phase 2 notes linked above (runtime screenshots were verified in the
+orchestrator session and not archived).

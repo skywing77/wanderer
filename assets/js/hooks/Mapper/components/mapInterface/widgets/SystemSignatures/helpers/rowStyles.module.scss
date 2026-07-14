@@ -2,3 +2,21 @@
   font-size: 12px !important;
   line-height: 1.333;
 }
+
+:global(.pathfinder-theme) {
+  :global(.pf-signature-group-cosmic > td:nth-child(-n + 3)) {
+    color: var(--pf-red);
+  }
+
+  :global(.pf-signature-group-wormhole > td:nth-child(-n + 3)) {
+    color: var(--pf-blue);
+  }
+
+  :global(.pf-signature-group-combat > td:nth-child(-n + 4)),
+  :global(.pf-signature-group-relic > td:nth-child(-n + 4)),
+  :global(.pf-signature-group-data > td:nth-child(-n + 4)),
+  :global(.pf-signature-group-gas > td:nth-child(-n + 4)),
+  :global(.pf-signature-group-ore > td:nth-child(-n + 4)) {
+    color: var(--pf-green);
+  }
+}

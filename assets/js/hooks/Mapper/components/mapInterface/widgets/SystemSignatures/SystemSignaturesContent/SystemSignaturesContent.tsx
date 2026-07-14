@@ -8,6 +8,7 @@ import {
   SortOrder,
 } from 'primereact/datatable';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import clsx from 'clsx';
 
 import { SignatureView } from '@/hooks/Mapper/components/mapInterface/widgets/SystemSignatures/SignatureView';
 import {
@@ -33,6 +34,7 @@ import { useClipboard, useHotkey } from '@/hooks/Mapper/hooks';
 import useMaxWidth from '@/hooks/Mapper/hooks/useMaxWidth';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { getSignatureRowClass } from '../helpers/rowStyles';
+import styles from './SystemSignaturesContent.module.scss';
 
 const renderColIcon = (sig: SystemSignature) => renderIcon(sig);
 
@@ -239,7 +241,7 @@ export const SystemSignaturesContent = ({
   }, []);
 
   return (
-    <div ref={tableRef} className="h-full">
+    <div ref={tableRef} className={clsx(styles.TableRoot, 'h-full')}>
       {filteredSignatures.length === 0 ? (
         <div className="w-full h-full flex justify-center items-center select-none text-stone-400/80 text-sm">
           No signatures
@@ -261,7 +263,7 @@ export const SystemSignaturesContent = ({
             metaKeySelection
             onSelectionChange={handleSelectSignatures}
             dataKey="eve_id"
-            className="w-full select-none"
+            className={clsx(styles.Table, 'w-full select-none')}
             resizableColumns={false}
             rowHover
             selectAll

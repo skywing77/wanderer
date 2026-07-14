@@ -9,6 +9,7 @@ import {
   PingsPlacement,
   RoutesByType,
   RoutesType,
+  WindowsMode,
 } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import { DEFAULT_WIDGETS, STORED_VISIBLE_WIDGETS_DEFAULT } from '@/hooks/Mapper/components/mapInterface/constants.tsx';
 
@@ -20,6 +21,7 @@ export const STORED_INTERFACE_DEFAULT_VALUES: InterfaceStoredSettings = {
   isShowBackgroundPattern: true,
   isSoftBackground: false,
   theme: AvailableThemes.default,
+  windowsMode: WindowsMode.dock,
   pingsPlacement: PingsPlacement.rightTop,
   minimapPlacement: MiniMapPlacement.rightBottom,
   hideBookmarkWarning: false,
@@ -64,6 +66,9 @@ export const DEFAULT_KILLS_WIDGET_SETTINGS: KillsWidgetSettings = {
 
 export const DEFAULT_MAP_SETTINGS: MapSettings = {
   viewport: { zoom: 1, x: 0, y: 0 },
+  dockRatio: 0.3,
+  dockOrder: [],
+  collapsedDockWidgets: [],
 };
 
 export const getDefaultWidgetProps = () => ({

@@ -1,0 +1,89 @@
+.dock {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  min-height: 0;
+  background: var(--pf-gray-darkest);
+  border-top: 1px solid var(--pf-teal-dark);
+  pointer-events: auto;
+}
+
+.resizeHandle {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  left: 0;
+  height: 8px;
+  cursor: row-resize;
+
+  &::after {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 48px;
+    height: 2px;
+    background: var(--pf-gray-light);
+    border-radius: 1px;
+    content: '';
+    transform: translateX(-50%);
+  }
+
+  &:hover::after {
+    background: var(--pf-teal-lighter);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  overflow: auto;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 180px;
+}
+
+.panelCollapsed {
+  min-height: 28px;
+  height: 28px;
+  overflow: hidden;
+}
+
+.panelBody {
+  flex: 1;
+  min-height: 0;
+}
+
+.panelCollapsed .panelBody {
+  display: none;
+}
+
+.controlStrip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 22px;
+  min-height: 22px;
+  padding: 2px 4px;
+  background: var(--pf-teal-darkest);
+  border-bottom: 1px solid var(--pf-teal-dark);
+  cursor: grab;
+}
+
+.collapseButton {
+  width: 18px;
+  height: 18px;
+  color: var(--pf-gray-lightest);
+  background: var(--pf-teal-dark);
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}

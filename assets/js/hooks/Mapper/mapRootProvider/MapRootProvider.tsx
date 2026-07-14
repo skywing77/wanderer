@@ -117,6 +117,7 @@ export enum InterfaceStoredSettingsProps {
   isShowBackgroundPattern = 'isShowBackgroundPattern',
   isSoftBackground = 'isSoftBackground',
   theme = 'theme',
+  windowsMode = 'windowsMode',
 }
 
 export interface MapRootContextProps {

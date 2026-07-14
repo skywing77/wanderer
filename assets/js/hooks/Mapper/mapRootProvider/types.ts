@@ -6,6 +6,11 @@ export enum AvailableThemes {
   pathfinder = 'pathfinder',
 }
 
+export enum WindowsMode {
+  floating = 'floating',
+  dock = 'dock',
+}
+
 export enum MiniMapPlacement {
   rightTop = 'rightTop',
   rightBottom = 'rightBottom',
@@ -29,6 +34,7 @@ export type InterfaceStoredSettings = {
   isShowBackgroundPattern: boolean;
   isSoftBackground: boolean;
   theme: AvailableThemes;
+  windowsMode: WindowsMode;
   minimapPlacement: MiniMapPlacement;
   pingsPlacement: PingsPlacement;
   hideBookmarkWarning: boolean;
@@ -79,6 +85,9 @@ export type MapViewPort = { zoom: number; x: number; y: number };
 
 export type MapSettings = {
   viewport: MapViewPort;
+  dockRatio?: number;
+  dockOrder?: string[];
+  collapsedDockWidgets?: string[];
 };
 
 export type SettingsWrapper<T> = T;

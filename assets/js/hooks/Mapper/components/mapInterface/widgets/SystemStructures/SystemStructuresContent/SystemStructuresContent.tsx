@@ -8,7 +8,7 @@ import { SystemStructuresDialog } from '../SystemStructuresDialog/SystemStructur
 import { StructureItem } from '../helpers/structureTypes';
 import { useHotkey } from '@/hooks/Mapper/hooks';
 import classes from './SystemStructuresContent.module.scss';
-import { renderOwnerCell, renderTypeCell, renderTimerCell } from '../renders/cellRenders';
+import { renderOwnerCell, renderStatusCell, renderTypeCell, renderTimerCell } from '../renders/cellRenders';
 
 interface SystemStructuresContentProps {
   structures: StructureItem[];
@@ -51,7 +51,7 @@ export const SystemStructuresContent: React.FC<SystemStructuresContentProps> = (
   }, [structures]);
 
   return (
-    <div className="flex flex-col gap-2 p-2 text-xs text-stone-200 h-full">
+    <div className={clsx(classes.Content, 'flex flex-col gap-2 p-2 text-xs text-stone-200 h-full')}>
       {visibleStructures.length === 0 ? (
         <div className="flex-1 flex justify-center items-center text-stone-400/80 text-sm">No structures</div>
       ) : (
@@ -108,6 +108,7 @@ export const SystemStructuresContent: React.FC<SystemStructuresContentProps> = (
             <Column
               field="status"
               header="Status"
+              body={renderStatusCell}
               style={{
                 width: '100px',
                 whiteSpace: 'nowrap',

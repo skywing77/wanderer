@@ -1,7 +1,9 @@
 // File: TimerCell.tsx
 import React, { useEffect, useState } from 'react';
+import clsx from 'clsx';
 import { StructureStatus } from '../helpers/structureTypes';
 import { statusesRequiringTimer } from '../helpers';
+import classes from '../SystemStructuresContent/SystemStructuresContent.module.scss';
 
 interface TimerCellProps {
   endTime?: string;
@@ -27,12 +29,12 @@ function TimerCellImpl({ endTime, status }: TimerCellProps) {
     return <span className="text-stone-400"></span>;
   }
   if (!endTime) {
-    return <span className="text-sky-400">Set Timer</span>;
+    return <span className={clsx(classes.TimerPending, 'text-sky-400')}>Set Timer</span>;
   }
 
   const msLeft = new Date(endTime).getTime() - now;
   if (msLeft <= 0) {
-    return <span className="text-red-500">00:00:00</span>;
+    return <span className={clsx(classes.TimerExpired, 'text-red-500')}>00:00:00</span>;
   }
 
   const sec = Math.floor(msLeft / 1000) % 60;
@@ -41,7 +43,7 @@ function TimerCellImpl({ endTime, status }: TimerCellProps) {
 
   const pad = (n: number) => n.toString().padStart(2, '0');
   return (
-    <span className="text-sky-400">
+    <span className={clsx(classes.TimerActive, 'text-sky-400')}>
       {pad(hr)}:{pad(min)}:{pad(sec)}
     </span>
   );

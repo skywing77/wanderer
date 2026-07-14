@@ -1,5 +1,6 @@
 import { StructureItem } from '../helpers';
 import { TimerCell } from './TimerCell';
+import classes from '../SystemStructuresContent/SystemStructuresContent.module.scss';
 
 export function renderTimerCell(row: StructureItem) {
   return <TimerCell endTime={row.endTime} status={row.status} />;
@@ -17,6 +18,14 @@ export function renderOwnerCell(row: StructureItem) {
       )}
       <span>{row.ownerTicker || row.ownerName}</span>
     </div>
+  );
+}
+
+export function renderStatusCell(row: StructureItem) {
+  return (
+    <span className={classes.StatusBadge} data-status={row.status}>
+      {row.status}
+    </span>
   );
 }
 

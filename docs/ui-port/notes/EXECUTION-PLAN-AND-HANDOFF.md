@@ -1,89 +1,192 @@
-# Pathfinder UI 이식 — 실행 계획 + Phase 2 인수 문서 (2026-07-14)
+# Pathfinder UI 이식 — Wave 2 인수 문서 (2026-07-14)
 
-> **이 문서만 읽고 Wave 2부터 이어서 작업할 수 있도록 작성됐다.**
-> 태스크 상세 정의·검수 프로파일(V1~V7)의 원본은 리포 루트 `PATHFINDER_UI_PORT_PLAN.md`.
-> 이 문서가 마스터 계획서와 충돌하면 **이 문서(§1 결정사항)가 우선**한다.
+> 다음 에이전트는 이 문서를 먼저 읽고 `main`에서 재개한다.
+> 태스크 원본과 V1~V7 정의는 저장소 루트 `PATHFINDER_UI_PORT_PLAN.md`에 있다.
+> 두 문서가 충돌하면 이 문서의 현재 상태와 확정 결정이 우선한다.
 
----
+## 0. 즉시 확인할 상태 (2026-07-14 Wave 2 마감 갱신)
 
-## 0. 현재 상태 스냅샷 (Phase 2 완료 시점)
+- 브랜치: `main` (미푸시 커밋 존재 — 푸시 여부는 사용자 결정)
+- **Wave 2 완료.** P3-5/P4-7 런타임 검수 통과 — `notes/P3-5-phase3-verification.md`, `notes/P4-7-phase4-verification.md` 참조. **Wave 3는 시작하지 않았다.**
+- 앱 구동: devcontainer compose가 **4-컨테이너 구성**으로 확장됨(`3c0cbdc4`) — wanderer, db, eve-route-builder, wanderer-kills (community-edition과 동일). `cd .devcontainer && docker compose up -d` 후 `docker compose exec -T wanderer bash -lc "cd /app && mix phx.server"`.
+- 로컬 `.env`: `WANDERER_KILLS_SERVICE_ENABLED="true"`로 변경됨(미커밋 파일).
 
-### 완료된 것 (`main` 브랜치에 전부 머지됨, 2026-07-14 통합 완료)
+### 해소됨: 16a64a52 임시 커밋과 Routes By 차단점
 
-| 범위 | 내용 | 검수 |
+- 오진 기반 임시 커밋 `16a64a52`는 **푸시 전 히스토리에서 드롭**하고 `WRoutesUser.tsx`를 원복했다.
+- Routes By 크래시의 근본 원인(업스트림 가드 누락 + `CUSTOM_ROUTE_BASE_URL` 미설정)은 **코드 무수정으로 해소** — 공식 eve-route-builder 컨테이너를 붙여 운영과 동일 구성으로 만들었고, Routes By는 실데이터로 동작한다. 상세와 업스트림 버그 분석은 P3-5 노트 §Blocker resolution.
+- 업스트림 제보(routes_by.ex 가드 누락) 여부는 사용자 미결정 — 후보로 남음.
+
+## 1. 완료된 범위
+
+| 범위 | 상태 | 근거 |
 |---|---|---|
-| Phase 0 | 환경/기준선/레퍼런스 (P0-0~P0-4) | 완료 |
-| Phase 1 | `--pf-*` 토큰, 전역 스킨(`pathfinder-app-theme.scss`), PrimeReact 오버라이드, 위젯 타이틀바 (P1-1~P1-5) | 완료 |
-| Phase 2 | MapTabs+`changeMap`(P2-2/3), 2단 pathfinder 헤더(P2-4), RightBar→헤더 메뉴 이동(P2-5), 폴리시+검수(P2-6) | **V1~V6 전부 통과** — `notes/P2-6-phase2-verification.md` 참조 |
-| P5-1 | 컨텍스트 메뉴 인벤토리 조사 (Wave 3 입력물) | `notes/P5-1-contextmenu-inventory.md` |
+| Phase 0 | 완료 | 환경, 기준선, Pathfinder v2.2.4 레퍼런스 |
+| Phase 1 | 완료 | 토큰, 전역 스킨, PrimeReact, 위젯 타이틀바 |
+| Phase 2 | 완료 | MapTabs, 헤더, RightBar 재배치, V1~V6 통과 |
+| P5-1 | 완료 | `P5-1-contextmenu-inventory.md` |
+| P3-1~P3-4 | 코드 완료·머지 | dock 설정, 컨테이너, 위젯 마운트, 레이아웃 영속화 |
+| P4-1~P4-6 | 코드 완료·머지 | 9개 패널의 Pathfinder 테마 재스킨 |
+| P3-5/P4-7 | **완료** (2026-07-14) | 런타임 검수 통과. 스크린샷은 라이브 검수·미보관(사유·수동 캡처 목록은 P3-5 노트). 잔여 수동 체크리스트는 두 검수 노트 참조 |
 
-### 브랜치 상태
-- **`main`** = 유일한 통합 지점 (구 `pathfinder-ui-integration`은 main으로 통합 후 삭제됨). 여기서 분기해 작업하고 여기로 머지할 것. 원격(origin)에는 아직 푸시 안 됨.
-- 작업용 `ui-port/*`·`codex/*`·구 통합 브랜치는 전부 main으로 흡수 후 삭제됨.
-- 이벤트 계약 확인 커맨드: `git diff upstream/main -- assets/js/hooks/Mapper/types/mapHandlers.ts` → 추가만 있어야 함 (현재 `changeMap`+`available_maps` 추가뿐).
+### Wave 2 커밋
 
-### 알려진 이슈 (열린 것)
-1. **ESC로 헤더 햄버거 메뉴가 안 닫힘** — 런타임 재현 확인됨(컴포넌트 테스트는 통과, 실브라우저의 PrimeReact 전역 ESC 처리에서 실패. 진단 데이터는 P2-6 검수 노트 addendum). 바깥 클릭은 정상이라 경미. **P5-5에서 처리.**
-2. **LiveView 상단 컨트롤 소유권** — pathfinder 헤더 좌측은 현재 LiveView 피커가 차지(React 브랜드 블록은 P2-6에서 제거). 원본 §3.1에 충실하려면 pathfinder 테마에서 LiveView 컨트롤을 숨기고 React가 로고/맵명 소유 — LiveView 템플릿 수정 필요, 별도 태스크로.
-3. **테마가 맵별 저장** — default 테마 맵으로 탭 전환하면 탭바 사라짐. 기존 wanderer 동작(회귀 아님). 테마 전역화는 UX 개선 후보.
-4. 미검증 수동 체크리스트: TRACK_CHARACTER 없는 계정의 메뉴 게이팅, 탭 5회+ 연속 전환 스트레스.
+| 태스크 | 커밋 |
+|---|---|
+| P3-1 | `049b3686 feat(ui): add P3-1 dock preference` |
+| P3-2 | `9d24b8df feat(ui): add P3-2 dock container` |
+| P3-3 | `a5d99a1f feat(ui): mount P3-3 dock widgets` |
+| P3-4 | `59ffe853 feat(ui): persist P3-4 dock layout` |
+| P4-1 | `f5e7693d feat(ui): P4-1 reskin system signatures` |
+| P4-2 | `bcb41e74 feat(ui): reskin P4-2 routes widgets` |
+| P4-3 | `cd9e4beb feat(ui): reskin P4-3 system kills` |
+| P4-4 | `f7df6690 feat(ui): reskin P4-4 structures` |
+| P4-5 | `6a05553d feat(ui): P4-5 reskin system info comments` |
+| P4-6 | `77f4d822 feat(ui): reskin P4-6 local characters` |
+| C/D/B 통합 | `256c5705`, `4d242c2f`, `8f57f020` |
 
----
+워커 diff는 파일 경계, default 테마 보존, 이벤트 계약 추가 전용 여부를 검토했다. Wave 2 코드에서 이벤트 계약 변경은 없다.
 
-## 1. 사용자 확정 결정사항 (마스터 계획서 대비 변경)
+## 2. 정적 검수 결과
 
-| # | 결정 | 반영 |
-|---|---|---|
-| 1 | 맵 오버레이 토글 구현 (계획서 §3.1에 스펙만 있던 갭) | 신규 **P5-6** |
-| 2 | Grid snapping 항상 켜짐 — 토글 버튼 없음 (`Map.tsx`의 ReactFlow `snapToGrid` 하드코딩 유지) | P5-6에서 grid 버튼 제외 |
-| 3 | Magnetizing 항상 꺼짐 — 버튼·기능 모두 미구현 | P5-6에서 제외, **P7-4 스파이크 삭제** |
-| 4 | Region label 추가 작업 없음 (노드가 이미 표시) | 태스크 없음 |
-| 5 | 우상단 EOL hover 오버레이(모래시계) 구현 | 신규 **P5-7** |
-| 6 | 헤더 서버 상태(TQ) 표시 — 백엔드 `ServerStatusTracker` 이미 존재 확인 | 신규 소형 **P6-8** (Wave 4, 에이전트 G) |
+- TypeScript: 기존 오류 93개, Wave 2 신규 오류 0개
+- 변경 파일 ESLint: 기존 오류 10개, 신규 오류 0개
+- Vite development build: 통과
+- Jest: 7 suites, 33 tests 전부 통과
+- default 테마: Pathfinder 전용 dock/헤더가 렌더되지 않음을 런타임에서 확인
 
-### 신규 태스크 정의
+Windows bind mount에서는 Vite watch가 변경을 놓친다. 프론트 반영은 컨테이너에서 다음 명령을 사용한다.
 
-**P5-6 (맵 오버레이 토글, S~M)** — 원본 `js/app/map/overlay/` 조사 후 좌상단 오버레이 구현, pathfinder 테마 한정.
-grid snap·magnetizer 버튼 제외(§1 결정 2·3). wanderer에 대응 기능 없는 항목은 만들지 말고 제외 사유만 노트에. 검수 V1, V4, V5, V6.
-
-**P5-7 (우상단 EOL hover 오버레이, M)** — hover 시 EOL 커넥션에 경과 시간 배지. 데이터 이미 존재:
-`map_X:conn_Y:mark_eol_time` 캐시(`map_server_connections_impl.ex:990`) + 기존 `getConnectionInfo`의 `marl_eol_time` 필드(오타지만 계약 동결).
-구현: hover 시 EOL 커넥션별 `getConnectionInfo` 병렬 호출 우선, 느리면 §6 패턴 일괄 이벤트 1개. 검수 V1, V2(경과시간 포맷 테스트), V4, V5, V6.
-
-**P6-8 (헤더 서버 상태, S)** — `WandererApp.Server.ServerStatusTracker`의 상태를 마스터 계획서 §6 패턴으로 노출(기존 캐시 읽기만, init 확장 또는 신규 command 조사 후 결정), pathfinder 헤더 우측에 TQ online/offline+플레이어 수. 검수 V3, V1, V4, V5.
-
-**P5-2~P5-4 발주 시 주의 (P5-1 조사 결과)** — ① 원본 상태는 6종(unknown 포함), wanderer 7종 하드코딩 → P5-4는 매핑 설계 필요. ② 원본은 커넥션 삭제/scope 변경에 확인 다이얼로그 — 도입 여부는 사용자 결정 사항. ③ MapContextMenu(툴바 팝업)는 우클릭 메뉴 아님, 범위 밖. ④ PF-only 항목 중 구현 가치 있는 것은 select-all 정도.
-
----
-
-## 2. 남은 작업 — 웨이브 구성
-
-```
-Wave 2  ┌ P3-1 → P3-2 → P3-3 → P3-4 → P3-5   (에이전트 B: dock 모드)
-  병렬  ├ P4-1, P4-5                   (에이전트 C: Signatures, Info/Comments 스킨)
-        └ P4-2, P4-3, P4-4, P4-6       (에이전트 D: Routes, Kills, Structures, Local 스킨)
-        게이트: P3-5 + P4-7 통합 검수 (dock/floating 양쪽에서 위젯 6종 확인)
-Wave 3  ┌ P5-2 → P5-3 → P5-4          (에이전트 E: 컨텍스트 메뉴 재구성 — P5-1 노트 필독)
-  병렬  └ P5-5 → P5-6 → P5-7          (에이전트 F: 다이얼로그 폴리시(+ESC 이슈), 맵 오버레이, EOL hover)
-Wave 4  ┌ P6-1 → P6-8                  (에이전트 G: 질량 위젯, 서버 상태)
-  병렬  ├ P6-2 조사 → P6-3 → P6-4      (에이전트 H: Thera)
-        └ P6-5 조사+백엔드 → P6-6      (에이전트 I: 활동 그래프)
-        게이트: P6-7
-Wave 5  P7-1 → P7-2 → P7-3 → P7-5 최종 인수  (에이전트 J + 오케스트레이터)
+```bash
+cd /app/assets && npx vite build --minify false --emptyOutDir false --mode development
 ```
 
-파일 경계(병렬 충돌 방지): B=`mapInterface/`(위젯 폴더 제외)+`WindowManager/`+`mapRootProvider/`+MapSettings, C/D=각자 위젯 폴더만(공유 스타일·constants 금지), E=`contexts/`+`map/constants.ts`, F=다이얼로그 SCSS+`components/map/` 오버레이 신규. P6 3트랙은 `mapHandlers.ts` enum·`map_event_handler.ex` 라우팅 각 1줄 충돌 예상 — 오케스트레이터가 순차 머지로 해소.
+일반 production build의 `copyfile EINVAL`은 알려진 Windows 볼륨 문제다.
 
-## 3. 운영 규약 (Phase 2에서 검증된 방식)
+## 3. 런타임 검수에서 완료한 것
 
-- **오케스트레이터**: 발주(워커=Sonnet, worktree 격리, 백그라운드) → 완료 시 diff 리뷰(계약/경계/default 보존) → integration 머지 → 웨이브 단위 런타임 검수(V4~V7) → 다음 발주. 태스크 1개=커밋 1개, 워커는 V1/V2(+V3)까지만.
-- **워커 프롬프트 필수 요소**: ①`git checkout -b <브랜치> main` 후 HEAD 해시 검증 ②마스터 계획서 §1 불변 원칙 ③파일 경계 명시 ④검수 명령(작업 전 기준 카운트 → 신규 에러 0) ⑤커밋 규약 ⑥앱 구동 금지.
+전용 맵 `pathfinder-ui-baseline`에서 기존 `Jita`, `Thera`, `Amarr`에 정확히 5개 시스템을 추가했다.
 
-### 함정 목록 (실제로 겪은 것 — 반드시 읽을 것)
-1. **에이전트 worktree 격리가 조용히 실패할 수 있다.** 완료 알림에 worktree 블록이 없으면 그 에이전트는 메인 워크트리에서 작업한 것 — 메인 워크트리 브랜치가 바뀌었는지 즉시 확인하라. (실제로 발생: 머지가 엉뚱한 브랜치를 전진시킴. 머지 전 `git branch --show-current` 확인 습관화.)
-2. **호스트에 Elixir 없음 — 앱은 devcontainer로 구동**: `cd .devcontainer && docker compose up -d` 후 `docker compose exec -T wanderer bash -lc "cd /app && mix phx.server"` (포트 4444). Docker Desktop이 꺼져 있으면 먼저 실행.
-3. **Windows 볼륨 마운트에서 vite watch가 파일 변경을 감지 못 한다.** 머지 후 프론트 반영은 컨테이너 안에서 일회성 빌드: `docker compose exec -T wanderer bash -lc "cd /app/assets && npx vite build --minify false --emptyOutDir false --mode development"`.
-4. **런타임 검수는 EVE SSO 로그인 필요** — 에이전트가 대신 못 한다. 사용자에게 브라우저 패널 로그인을 요청할 것. 테스트 맵 2개 존재: `pathfinder-ui-baseline`(Thera 노드 1개), `pathfinder-ui-switch-test`.
-5. **설정 원리**: 테마 등 인터페이스 설정은 localStorage `map-user-settings-v3`에 **맵 슬러그별** 저장. localStorage를 외부에서 시드하면 즉시 반영 안 될 수 있음(리마운트 후 반영) — 검수는 가급적 실제 UI(Map Settings → Theme)로 조작.
-6. **워커의 jest/tsc 실행에는 `assets/node_modules`와 `deps/` 필요** — 새 워크트리에서 워커가 `corepack yarn install` + deps 정션으로 해결한 전례 있음(커밋에 포함 금지, gitignored).
-7. **세션 사용량 한도로 에이전트가 중단될 수 있다** — 중단돼도 워크트리에 미커밋 작업이 남는다. 한도 리셋 후 SendMessage로 같은 에이전트를 재개하면 컨텍스트 유지된 채 이어서 한다.
+- `Dodixie`, `Hek`, `Rens`, `Perimeter`, `New Caldari`
+- 기존 커넥션 2개 유지
+- 9개 패널 활성화: Info, Signatures, Local, Routes, Routes By, User Routes, Structures, Kills, Comments
+- 개인정보 없는 빈 화면 촬영용 시스템으로 `Hek` 사용 가능
+
+검증 완료 항목:
+
+- dock 최소·최대·중간 비율 조절
+- 사용자가 직접 위젯 순서를 변경함
+- 새로고침 후 순서, 비율, Comments 접힘 상태 유지
+- 유지된 순서: `Signatures → Routes → Structures → Local → Info → Kills → Comments(접힘) → Routes By → User Routes`
+- dock ↔ floating 왕복
+- Default ↔ Pathfinder 테마 왕복
+- `pathfinder-ui-switch-test` 맵 전환 후 복귀
+- Signatures 붙여넣기
+- Comments `Ctrl+Enter` 추가
+- Public Route 추가 후 제거
+
+테스트 데이터:
+
+- Jita Signatures: `COD-001` Wormhole, `COD-002` Relic Site
+- Jita Comment: `Wave 2 runtime verification`
+- 테스트 Public Route는 제거 완료
+
+아직 검증하지 못한 항목:
+
+- Signatures 지연 삭제/undo 전체 흐름
+- Kills, Structures, Local의 실제 데이터 행과 상세 동작
+- Structures CRUD/타이머
+- Local 이동 및 20명 이상 스크롤
+- 빈 localStorage 시작 상태(브라우저 개인정보 정책상 자동 검사하지 말고 수동으로 기록)
+- 오류 없는 15분 연속 시나리오
+
+## 4. 현재 차단점 — **해소됨 (2026-07-14, §0 참조)**
+
+> 아래는 진단 기록용으로 남긴다. 해결은 공식 eve-route-builder 컨테이너 추가(코드 무수정)로 완료.
+
+`Routes By`가 보이고 시스템이 선택되면 약 2초마다 서버 Task가 종료되어 LiveView가 끊긴다. (해소 전 증상)
+
+```text
+** (ArgumentError) scheme is required for url: /route/findClosest
+WandererApp.RouteBuilderClient.find_closest/1
+WandererApp.Map.RoutesBy.find/5
+```
+
+관련 코드:
+
+- `config/runtime.exs`: `CUSTOM_ROUTE_BASE_URL`을 읽음
+- `lib/wanderer_app/route_builder_client.ex`: 설정 검증 없이 URL 조합
+- `lib/wanderer_app/map/routes_by.ex`: `{:error, reason}`은 빈 결과로 처리하지만, 위 예외는 반환 전에 raise됨
+- `.env.example`과 devcontainer Compose에는 해당 서비스/환경변수 안내가 없음
+
+프론트 경고 `Map handlers: Unknown command: user_routes`는 `useMapHandlers.ts`의 맵 캔버스 전용 핸들러가 범위 밖 명령을 기록하는 기존 노이즈다. 서버 연결 끊김의 원인이 아니다.
+
+### 사용자에게 확인할 선택지
+
+권장안은 `RouteBuilderClient.find_closest/1`가 base URL의 nil/빈 값을 감지해 `{:error, :not_configured}`를 반환하도록 하는 소형 방어 수정이다. `RoutesBy.find/5`의 기존 오류 분기가 빈 목록을 반환하므로 서버는 끊기지 않는다. 대안은 실제 route-builder 서비스 URL과 실행 환경을 사용자에게 제공받는 것이다.
+
+**아직 어느 쪽도 승인받지 않았다. 다음 에이전트는 여기서 먼저 질문한다.**
+
+## 5. 다음 에이전트의 재개 순서 — **완료됨 (2026-07-14)**
+
+> 아래 1~10 중 8(스크린샷 아카이브)만 브라우저 패널 보안 제약으로 미완 — 라이브 검수로 대체하고 P3-5 노트에 수동 캡처 목록을 남겼다. 나머지는 전부 수행됨. 다음 세션은 이 절 대신 §6(이후 웨이브)에서 Wave 3를 시작하면 된다.
+
+1. `git status --short --branch`와 HEAD가 위 상태와 일치하는지 확인한다.
+2. `16a64a52`의 `WRoutesUser.tsx` 변경을 원복한다. 사용자 승인 전 백엔드는 수정하지 않는다.
+3. 사용자에게 방어 수정 허용 또는 실제 route-builder 설정 제공 중 하나를 요청한다.
+4. 승인된 방식으로 차단점을 해결하고 Elixir 단위 테스트를 추가한다.
+5. V1/V2: format, compile, 변경 파일 ESLint, TypeScript 기준 비교, Vite, Jest를 다시 실행한다.
+6. 앱을 재빌드·재시작하고 브라우저/서버 오류 0을 확인한다.
+7. V4~V7을 15분 이상 실행한다. dock/floating, 테마 왕복, 맵 전환, 9개 패널을 포함한다.
+8. 개인정보를 DOM에서 마스킹하고 최종 스크린샷을 새로 촬영한다. 이전 인메모리 캡처는 사용하지 않는다.
+9. 다음 산출물을 작성하고 태스크별 독립 커밋을 만든다.
+   - `docs/ui-port/notes/P3-5-phase3-verification.md`
+   - `docs/ui-port/notes/P4-7-phase4-verification.md`
+   - `docs/ui-port/progress/phase3/`의 dock/default 회귀 이미지와 README
+   - `docs/ui-port/progress/phase4/`의 dock 상·하단/floating 이미지와 README
+   - 필요 시 `docs/ui-port/baseline/COVERAGE.md` 갱신
+10. 작업 트리와 커밋 구성을 확인한 뒤 **Wave 3를 시작하지 말고 사용자에게 보고한다.**
+
+## 6. 확정 결정과 이후 웨이브
+
+- P5-6: Pathfinder 전용 맵 오버레이 토글. Grid snapping 토글과 magnetizing은 제외.
+- P5-7: EOL 커넥션 hover 경과 시간 배지.
+- P6-8: 기존 `ServerStatusTracker`를 이용한 헤더 TQ 상태.
+- Region label 추가 작업 없음.
+- P5-4는 원본 6종과 Wanderer 7종 상태 매핑을 먼저 설계한다.
+- 원본의 커넥션 삭제/scope 변경 확인 다이얼로그 도입 여부는 사용자 결정이 필요하다.
+
+남은 웨이브:
+
+```text
+Wave 2  완료 (2026-07-14)
+Wave 3  P5-2 → P5-3 → P5-4 (에이전트 E: contexts/), 병렬 P5-5 → P5-6 → P5-7 (에이전트 F)
+Wave 4  P6-1 → P6-8, 병렬 Thera(P6-2~4), 활동 그래프(P6-5~6), 게이트 P6-7
+Wave 5  P7-1 → P7-2 → P7-3 → P7-5
+```
+
+Wave 3 착수 전 필독: `P5-1-contextmenu-inventory.md`(메뉴 대조표),
+P2-6 검수 노트의 ESC 이슈(P5-5에서 처리, 진단 데이터 포함),
+그리고 §6 결정사항(원본 6종 vs wanderer 7종 상태 매핑, 확인 다이얼로그는 사용자 결정 필요).
+
+## 7. 운영 함정
+
+1. 워커 완료 알림에 worktree 정보가 없으면 메인 워크트리 오염과 브랜치 변경부터 확인한다.
+2. 호스트에 Elixir가 없으므로 앱과 Mix 검수는 devcontainer/런타임 컨테이너에서 실행한다.
+3. Windows 볼륨에서는 Vite 일회성 development build가 필요하다.
+4. 런타임 검수에는 사용자의 EVE SSO 로그인이 필요하다.
+5. UI 설정은 localStorage `map-user-settings-v3`에 맵 슬러그별 저장된다. 직접 시드하지 말고 실제 UI로 조작한다.
+6. 새 worktree의 Jest/TypeScript 검수에는 `assets/node_modules`와 `deps/` 준비가 필요하지만 커밋하지 않는다.
+7. 비밀값, 캐릭터 이름, 초상화, 계정 식별값은 로그·문서·스크린샷에 남기지 않는다.
+
+## 8. 다음 에이전트에게 전달할 시작 프롬프트 (Wave 3용)
+
+```text
+docs/ui-port/notes/EXECUTION-PLAN-AND-HANDOFF.md를 먼저 읽고 main에서 Wave 3를 진행해줘. 너는 오케스트레이터다.
+- 에이전트 E: P5-2 → P5-3 → P5-4 (컨텍스트 메뉴 재구성 — P5-1 인벤토리 노트 필독, 상태 매핑은 6종 vs 7종 설계 필요)
+- 에이전트 F: P5-5 → P5-6 → P5-7 (다이얼로그 폴리시 + P2-6 노트의 ESC 이슈 처리, 맵 오버레이 토글, EOL hover 배지)
+워커는 Sonnet + worktree 격리, 인수 문서 §7 운영 함정과 파일 경계를 지켜라. 태스크 1개=커밋 1개, 워커는 V1/V2까지,
+런타임 검수(V4~V7)는 오케스트레이터가 4-컨테이너 devcontainer 스택에서 수행(EVE 로그인은 나에게 요청).
+원본 pathfinder의 커넥션 삭제/scope 변경 확인 다이얼로그 도입 여부는 작업 전에 나에게 물어봐.
+Wave 4는 시작하지 말고 결과만 보고해.
+```

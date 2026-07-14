@@ -15,3 +15,14 @@ These images come from the read-only Pathfinder source at
 Use these files as visual intent, not pixel-perfect implementation targets.
 Later phases should preserve Wanderer's interaction contracts while matching
 the information hierarchy, state visibility, and compact density shown here.
+
+## Real-gameplay references (higher fidelity)
+
+Beyond the v2.2.4 gallery stills above, the user supplied screenshots of a
+**live, in-use Pathfinder instance** — denser and more feature-complete than the
+official gallery, and the true target for this port. Those images contain
+personal data, so they live in [`local/`](local/) (git-ignored, local machine
+only). Their observed UI details — node rendering, modules, top-bar autopilot
+breadcrumb, and a candidate discrepancy table vs. our current build — are
+cataloged in text at [`REAL-UI-OBSERVATIONS.md`](REAL-UI-OBSERVATIONS.md) so they
+remain usable where the images are absent.

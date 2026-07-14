@@ -1,0 +1,6 @@
+# Real-gameplay Pathfinder reference screenshots live here — LOCAL ONLY.
+# They contain personal data (pilot names, map names, corp names) and must
+# never be pushed. Only this .gitignore and README.md are tracked.
+*
+!.gitignore
+!README.md

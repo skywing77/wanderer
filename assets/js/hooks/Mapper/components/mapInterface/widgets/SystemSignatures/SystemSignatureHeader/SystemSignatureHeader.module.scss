@@ -1,0 +1,19 @@
+.Header {
+  :global(.pathfinder-theme) & {
+    color: var(--pf-gray-lightest);
+
+    [data-widget-title] {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  }
+}
+
+.UndoButton {
+  :global(.pathfinder-theme) & {
+    color: var(--pf-red) !important;
+    filter: drop-shadow(0 0 3px rgb(217 83 79 / 40%));
+  }
+}

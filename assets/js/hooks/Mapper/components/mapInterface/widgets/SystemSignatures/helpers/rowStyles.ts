@@ -3,6 +3,16 @@ import clsx from 'clsx';
 import { getRowBackgroundColor } from './getRowBackgroundColor';
 import classes from './rowStyles.module.scss';
 
+const groupClasses: Partial<Record<SignatureGroup, string>> = {
+  [SignatureGroup.CosmicSignature]: 'pf-signature-group-cosmic',
+  [SignatureGroup.Wormhole]: 'pf-signature-group-wormhole',
+  [SignatureGroup.CombatSite]: 'pf-signature-group-combat',
+  [SignatureGroup.RelicSite]: 'pf-signature-group-relic',
+  [SignatureGroup.DataSite]: 'pf-signature-group-data',
+  [SignatureGroup.GasSite]: 'pf-signature-group-gas',
+  [SignatureGroup.OreSite]: 'pf-signature-group-ore',
+};
+
 export function getSignatureRowClass(
   row: ExtendedSystemSignature,
   selectedSignatures: ExtendedSystemSignature[],
@@ -13,6 +23,7 @@ export function getSignatureRowClass(
   const baseCls = [
     classes.TableRowCompact,
     getRowBackgroundColor(row.inserted_at ? new Date(row.inserted_at) : undefined),
+    colorByType ? groupClasses[row.group] : undefined,
     'transition duration-200 my-2 hover:bg-purple-400/20',
   ];
 

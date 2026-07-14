@@ -1,0 +1,57 @@
+.TableRoot {
+  :global(.pathfinder-theme) & {
+    background: var(--pf-bg);
+    color: var(--pf-gray-lightest);
+  }
+}
+
+.Table {
+  :global(.pathfinder-theme) & {
+    :global(.p-datatable) {
+      background: transparent;
+      font-size: 11px;
+    }
+
+    :global(.p-datatable-wrapper) {
+      border: 1px solid var(--pf-gray-dark);
+      border-width: 1px 0;
+    }
+
+    :global(.p-datatable-thead > tr > th) {
+      background: var(--pf-teal-dark);
+      border-color: var(--pf-gray-dark);
+      color: var(--pf-gray-lightest);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.3rem 0.4rem;
+      text-transform: uppercase;
+    }
+
+    :global(.p-datatable-thead > tr > th.p-sortable-column:hover),
+    :global(.p-datatable-thead > tr > th.p-highlight) {
+      background: var(--pf-teal);
+      color: #fff;
+    }
+
+    :global(.p-datatable-tbody > tr) {
+      background: var(--pf-gray-darkest);
+      color: var(--pf-gray-lightest);
+    }
+
+    :global(.p-datatable-tbody > tr:nth-child(even)) {
+      background: var(--pf-gray-dark);
+    }
+
+    :global(.p-datatable-tbody > tr:hover),
+    :global(.p-datatable-tbody > tr.p-highlight) {
+      background: var(--pf-teal-dark) !important;
+      color: #fff;
+    }
+
+    :global(.p-datatable-tbody > tr > td) {
+      border-color: rgb(99 103 106 / 32%);
+      padding: 0.2rem 0.4rem;
+    }
+  }
+}

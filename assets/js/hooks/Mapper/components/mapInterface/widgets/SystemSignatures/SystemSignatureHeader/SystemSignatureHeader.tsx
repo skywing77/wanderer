@@ -13,6 +13,8 @@ import { WdTooltipWrapper } from '@/hooks/Mapper/components/ui-kit/WdTooltipWrap
 import useMaxWidth from '@/hooks/Mapper/hooks/useMaxWidth.ts';
 import { COMPACT_MAX_WIDTH } from '@/hooks/Mapper/components/mapInterface/widgets/SystemSignatures/constants.ts';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import clsx from 'clsx';
+import styles from './SystemSignatureHeader.module.scss';
 
 export type HeaderProps = {
   sigCount: number;
@@ -44,7 +46,7 @@ export const SystemSignaturesHeader = ({
   const isCompact = useMaxWidth(containerRef, COMPACT_MAX_WIDTH);
 
   return (
-    <div ref={containerRef} className="w-full">
+    <div ref={containerRef} className={clsx(styles.Header, 'w-full')}>
       <div className="flex justify-between items-center text-xs w-full h-full">
         <div data-widget-title className="flex justify-between items-center gap-1">
           {!isCompact && (
@@ -69,7 +71,8 @@ export const SystemSignaturesHeader = ({
 
           {pendingCount > 0 && (
             <WdImgButton
-              className={PrimeIcons.UNDO}
+              className={clsx(PrimeIcons.UNDO, styles.UndoButton)}
+              aria-label="Undo pending signature deletions"
               style={{ color: 'red' }}
               tooltip={{
                 content: `Undo pending deletions (${pendingCount})${undoCountdown && undoCountdown > 0 ? ` — ${undoCountdown}s left` : ''}`,

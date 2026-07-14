@@ -1,3 +1,27 @@
 .VirtualScroller {
   height: 100% !important;
+
+  :global(.pathfinder-theme) & {
+    border-top: 1px solid var(--pf-gray-dark, #313335);
+    background: var(--pf-bg, #05050a);
+
+    :global(.p-virtualscroller-content) {
+      padding: 3px;
+    }
+  }
+}
+
+.CountBadge {
+  :global(.pathfinder-theme) & {
+    display: inline-flex;
+    min-width: 20px;
+    justify-content: center;
+    padding: 1px 4px;
+    border: 1px solid var(--pf-teal, #477372);
+    border-radius: 2px;
+    color: var(--pf-teal-lightest, #6caead);
+    background: var(--pf-teal-darkest, #1b2326);
+    font-family: monospace;
+    font-weight: 700;
+  }
 }

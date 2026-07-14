@@ -3,6 +3,7 @@ import {
   PINGS_PLACEMENT,
   THEME_SETTING,
   UI_CHECKBOXES_PROPS,
+  WINDOWS_MODE_SETTING,
 } from '@/hooks/Mapper/components/mapRootContent/components/MapSettings/constants.ts';
 import { useMapSettings } from '@/hooks/Mapper/components/mapRootContent/components/MapSettings/MapSettingsProvider.tsx';
 import { SettingsListItem } from '@/hooks/Mapper/components/mapRootContent/components/MapSettings/types.ts';
@@ -11,9 +12,10 @@ import { TooltipPosition, WdButton, WdTooltipWrapper } from '@/hooks/Mapper/comp
 import { ConfirmPopup } from 'primereact/confirmpopup';
 import { useConfirmPopup } from '@/hooks/Mapper/hooks';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 
 export const CommonSettings = () => {
-  const { renderSettingItem } = useMapSettings();
+  const { renderSettingItem, settings } = useMapSettings();
   const {
     storedSettings: { resetSettings },
   } = useMapRootState();
@@ -40,6 +42,9 @@ export const CommonSettings = () => {
       <div className="grid grid-cols-[1fr_auto]">{renderSettingItem(MINI_MAP_PLACEMENT)}</div>
       <div className="grid grid-cols-[1fr_auto]">{renderSettingItem(PINGS_PLACEMENT)}</div>
       <div className="grid grid-cols-[1fr_auto]">{renderSettingItem(THEME_SETTING)}</div>
+      {settings.theme === AvailableThemes.pathfinder && (
+        <div className="grid grid-cols-[1fr_auto]">{renderSettingItem(WINDOWS_MODE_SETTING)}</div>
+      )}
 
       <div className="border-b-2 border-dotted border-stone-700/50 h-px my-3" />
 

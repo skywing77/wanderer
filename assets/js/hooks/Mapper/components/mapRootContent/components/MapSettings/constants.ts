@@ -1,5 +1,10 @@
 import { InterfaceStoredSettingsProps } from '@/hooks/Mapper/mapRootProvider';
-import { AvailableThemes, MiniMapPlacement, PingsPlacement } from '@/hooks/Mapper/mapRootProvider/types.ts';
+import {
+  AvailableThemes,
+  MiniMapPlacement,
+  PingsPlacement,
+  WindowsMode,
+} from '@/hooks/Mapper/mapRootProvider/types.ts';
 import { SettingsListItem, UserSettingsRemoteProps } from './types.ts';
 
 export const DEFAULT_REMOTE_SETTINGS = {
@@ -157,6 +162,18 @@ export const THEME_SETTING: SettingsListItem = {
   label: 'Theme',
   type: 'dropdown',
   options: THEME_OPTIONS,
+};
+
+export const WINDOWS_MODE_OPTIONS = [
+  { label: 'Floating windows', value: WindowsMode.floating },
+  { label: 'Docked panels', value: WindowsMode.dock },
+];
+
+export const WINDOWS_MODE_SETTING: SettingsListItem = {
+  prop: 'windowsMode',
+  label: 'Pathfinder panels',
+  type: 'dropdown',
+  options: WINDOWS_MODE_OPTIONS,
 };
 
 export const MINI_MAP_PLACEMENT_OPTIONS = [

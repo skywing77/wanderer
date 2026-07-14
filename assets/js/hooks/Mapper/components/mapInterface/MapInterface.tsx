@@ -2,9 +2,15 @@ import { useMemo } from 'react';
 import { WindowManager } from '@/hooks/Mapper/components/ui-kit/WindowManager';
 import { DEFAULT_WIDGETS } from '@/hooks/Mapper/components/mapInterface/constants.tsx';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { AvailableThemes, WindowsMode } from '@/hooks/Mapper/mapRootProvider/types.ts';
+import { DockContainer } from './DockContainer.tsx';
 
 export const MapInterface = () => {
-  const { windowsSettings, updateWidgetSettings } = useMapRootState();
+  const {
+    windowsSettings,
+    updateWidgetSettings,
+    storedSettings: { interfaceSettings, mapSettings, mapSettingsUpdate },
+  } = useMapRootState();
 
   const items = useMemo(() => {
     if (Object.keys(windowsSettings).length === 0) {
@@ -21,6 +27,18 @@ export const MapInterface = () => {
       })
       .filter(x => windowsSettings.visible.some(j => x.id === j));
   }, [windowsSettings]);
+
+  const isDocked =
+    interfaceSettings.theme === AvailableThemes.pathfinder && interfaceSettings.windowsMode === WindowsMode.dock;
+
+  if (isDocked) {
+    return (
+      <DockContainer
+        ratio={mapSettings.dockRatio ?? 0.3}
+        onRatioChange={dockRatio => mapSettingsUpdate({ ...mapSettings, dockRatio })}
+      />
+    );
+  }
 
   return (
     <WindowManager

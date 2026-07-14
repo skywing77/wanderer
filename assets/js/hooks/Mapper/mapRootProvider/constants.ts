@@ -66,6 +66,7 @@ export const DEFAULT_KILLS_WIDGET_SETTINGS: KillsWidgetSettings = {
 
 export const DEFAULT_MAP_SETTINGS: MapSettings = {
   viewport: { zoom: 1, x: 0, y: 0 },
+  dockRatio: 0.3,
 };
 
 export const getDefaultWidgetProps = () => ({

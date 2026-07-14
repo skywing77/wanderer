@@ -85,6 +85,7 @@ export type MapViewPort = { zoom: number; x: number; y: number };
 
 export type MapSettings = {
   viewport: MapViewPort;
+  dockRatio?: number;
 };
 
 export type SettingsWrapper<T> = T;

@@ -153,6 +153,28 @@ describe('TopbarMenu', () => {
     expect(outCommand).toHaveBeenCalledWith({ type: OutCommand.showActivity, data: {} });
   });
 
+  it('closes the popup on Escape', () => {
+    // The popup unmounts through a 100ms react-transition-group exit timeout,
+    // so the timer must be advanced before asserting removal.
+    jest.useFakeTimers();
+    try {
+      setMapperState({ canTrack: true });
+      act(() => root.render(<TopbarMenu />));
+
+      openMenu();
+      expect(menuLabels()).not.toHaveLength(0);
+
+      act(() => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
+      });
+      act(() => jest.advanceTimersByTime(200));
+
+      expect(menuLabels()).toHaveLength(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('toggles the Imperial Space and menu-dock interface settings', () => {
     const { setInterfaceSettings } = setMapperState({ canTrack: false, isShowKSpace: true });
     act(() => root.render(<TopbarMenu />));

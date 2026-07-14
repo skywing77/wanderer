@@ -1,4 +1,4 @@
-// Pathfinder-theme two-row header (brand/character row + map tabs row).
+// Pathfinder-theme two-row header (actions row + map tabs row).
 // Default theme keeps its original Tailwind-only markup in Topbar.tsx and
 // never references these classes.
 .Header {
@@ -20,38 +20,12 @@
   border-bottom: 1px solid var(--pf-gray-dark);
 }
 
-.Brand {
-  display: flex;
+// Keeps the left side of the header row clear for the LiveView-rendered top
+// controls (sidebar toggle and map picker) that overlay it from outside the
+// theme root.
+.HeaderSpacer {
   flex: 1 1 auto;
-  align-items: center;
-  gap: 8px;
   min-width: 0;
-  overflow: hidden;
-}
-
-.BrandMark {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 2px;
-  background: var(--pf-teal-dark);
-  color: var(--pf-gray-lightest);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.MapName {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--pf-gray-lightest);
-  font-size: 13px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .HeaderActions {

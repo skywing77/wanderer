@@ -117,7 +117,8 @@ export const TopbarMenu = ({
       >
         <i className="pi pi-bars" />
       </button>
-      <Menu model={items} popup ref={menuRef} popupAlignment="right" />
+      {/* closeOnEscape is the PrimeReact default; kept explicit as a documented contract. */}
+      <Menu model={items} popup ref={menuRef} popupAlignment="right" closeOnEscape />
     </>
   );
 };

@@ -54,6 +54,22 @@ in the pathfinder-theme layout after restructuring, in the same relative
 order. The only net-new elements are non-interactive (logo/map-name label)
 or explicitly inert placeholders (menu-toggle button, to be wired in P2-5).
 
+## Addendum (P2-6)
+
+The Brand block (item #6: "W" mark + current map name) was removed in P2-6.
+Runtime verification found it rendered underneath the LiveView-owned top
+controls (sidebar toggle + map picker + icons), which live outside the theme
+root and overlay the same screen area; the map picker won visually and the
+brand was hidden. The map name is already shown by the LiveView picker and by
+the active map tab, so the block was redundant. The left of the header row is
+now an empty spacer (`HeaderSpacer`) that keeps that area clear.
+
+Follow-up idea (separate task, do not fold into Phase 2): long-term, the
+pathfinder theme should hide the LiveView top controls entirely and let the
+React header own the logo/map name, which is more faithful to the original
+layout in plan §3.1 — that requires LiveView template changes, hence a
+dedicated task.
+
 ## Explicitly out of scope / deferred
 
 - **Server status (TQ online, sync status)**: no such data exists anywhere in

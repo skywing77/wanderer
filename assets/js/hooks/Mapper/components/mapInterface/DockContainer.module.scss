@@ -45,6 +45,45 @@
 }
 
 .panel {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 180px;
+}
+
+.panelCollapsed {
+  min-height: 28px;
+  height: 28px;
+  overflow: hidden;
+}
+
+.panelBody {
+  flex: 1;
+  min-height: 0;
+}
+
+.panelCollapsed .panelBody {
+  display: none;
+}
+
+.controlStrip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 22px;
+  min-height: 22px;
+  padding: 2px 4px;
+  background: var(--pf-teal-darkest);
+  border-bottom: 1px solid var(--pf-teal-dark);
+  cursor: grab;
+}
+
+.collapseButton {
+  width: 18px;
+  height: 18px;
+  color: var(--pf-gray-lightest);
+  background: var(--pf-teal-dark);
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
 }

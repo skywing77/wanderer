@@ -8,6 +8,7 @@ import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import clsx from 'clsx';
 import { CommentsEditor } from '@/hooks/Mapper/components/mapInterface/components/CommentsEditor';
 import { PrimeIcons } from 'primereact/api';
+import styles from './CommentsWidget.module.scss';
 
 export const CommentsWidgetContent = () => {
   const {
@@ -25,7 +26,7 @@ export const CommentsWidgetContent = () => {
   }
 
   return (
-    <div className={clsx('h-full grid grid-rows-[1fr_auto] gap-1 px-[4px]')}>
+    <div className={clsx(styles.Content, 'h-full grid grid-rows-[1fr_auto] gap-1 px-[4px]')}>
       <Comments />
       <CommentsEditor />
     </div>
@@ -44,9 +45,12 @@ export const CommentsWidget = () => {
 
   return (
     <Widget
-      contentClassName="my-1"
+      contentClassName={clsx(styles.WidgetContent, 'my-1')}
       label={
-        <div ref={containerRef} className="flex justify-between items-center gap-1 text-xs w-full">
+        <div
+          ref={containerRef}
+          className={clsx(styles.Header, 'flex justify-between items-center gap-1 text-xs w-full')}
+        >
           <div data-widget-title className="flex items-center gap-1">
             {!isCompact && (
               <div className="flex whitespace-nowrap text-ellipsis overflow-hidden text-stone-400">

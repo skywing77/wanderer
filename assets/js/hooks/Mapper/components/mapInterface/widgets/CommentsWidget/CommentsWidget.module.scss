@@ -1,0 +1,41 @@
+.Header {
+  :global(.pathfinder-theme) & {
+    color: var(--pf-gray-lightest);
+
+    [data-widget-title] {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  }
+}
+
+.WidgetContent {
+  :global(.pathfinder-theme) & {
+    background: var(--pf-bg);
+  }
+}
+
+.Content {
+  :global(.pathfinder-theme) & {
+    > :first-child > div {
+      border-left-color: var(--pf-teal);
+      background: linear-gradient(90deg, rgb(33 44 48 / 82%), rgb(29 29 29 / 72%));
+    }
+
+    :global(.cm-editor) {
+      border: 1px solid var(--pf-gray-dark);
+      background: var(--pf-gray-darkest);
+    }
+
+    :global(.cm-content),
+    :global(.cm-gutters) {
+      color: var(--pf-gray-lightest);
+    }
+
+    :global(.cm-focused) {
+      outline: 1px solid var(--pf-teal);
+    }
+  }
+}

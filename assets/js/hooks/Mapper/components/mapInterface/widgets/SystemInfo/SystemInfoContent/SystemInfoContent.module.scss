@@ -1,3 +1,47 @@
-.SmallText {
-  font-size: 10px;
+.Content {
+  :global(.pathfinder-theme) & {
+    background: var(--pf-bg);
+    color: var(--pf-gray-lightest);
+  }
+}
+
+.Section {
+  :global(.pathfinder-theme) & {
+    border-left-color: var(--pf-teal);
+    padding: 0.28rem 0.45rem;
+    background: linear-gradient(90deg, rgb(33 44 48 / 88%), transparent);
+  }
+}
+
+.SectionLabel {
+  :global(.pathfinder-theme) & {
+    color: var(--pf-teal-lighter);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+.SecurityValue {
+  :global(.pathfinder-theme) & {
+    color: var(--pf-yellow);
+    font-weight: 700;
+  }
+}
+
+.Statics {
+  :global(.pathfinder-theme) & {
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+}
+
+.Description {
+  :global(.pathfinder-theme) & {
+    border-left-color: var(--pf-blue);
+    background: rgb(29 29 29 / 72%);
+    color: var(--pf-gray-lightest);
+    line-height: 1.45;
+  }
 }

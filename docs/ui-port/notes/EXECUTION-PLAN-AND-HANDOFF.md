@@ -8,7 +8,7 @@
 
 ## 0. 현재 상태 스냅샷 (Phase 2 완료 시점)
 
-### 완료된 것 (`pathfinder-ui-integration` 브랜치에 전부 머지됨)
+### 완료된 것 (`main` 브랜치에 전부 머지됨, 2026-07-14 통합 완료)
 
 | 범위 | 내용 | 검수 |
 |---|---|---|
@@ -18,9 +18,9 @@
 | P5-1 | 컨텍스트 메뉴 인벤토리 조사 (Wave 3 입력물) | `notes/P5-1-contextmenu-inventory.md` |
 
 ### 브랜치 상태
-- **`pathfinder-ui-integration`** = 유일한 통합 지점. 여기서 분기해 작업하고 여기로 머지할 것.
-- 작업용 `ui-port/*` 브랜치는 전부 머지 후 삭제됨. main에는 아직 아무것도 머지 안 됨.
-- 이벤트 계약 확인 커맨드: `git diff main -- assets/js/hooks/Mapper/types/mapHandlers.ts` → 추가만 있어야 함 (현재 `changeMap`+`available_maps` 추가뿐).
+- **`main`** = 유일한 통합 지점 (구 `pathfinder-ui-integration`은 main으로 통합 후 삭제됨). 여기서 분기해 작업하고 여기로 머지할 것. 원격(origin)에는 아직 푸시 안 됨.
+- 작업용 `ui-port/*`·`codex/*`·구 통합 브랜치는 전부 main으로 흡수 후 삭제됨.
+- 이벤트 계약 확인 커맨드: `git diff upstream/main -- assets/js/hooks/Mapper/types/mapHandlers.ts` → 추가만 있어야 함 (현재 `changeMap`+`available_maps` 추가뿐).
 
 ### 알려진 이슈 (열린 것)
 1. **ESC로 헤더 햄버거 메뉴가 안 닫힘** — 런타임 재현 확인됨(컴포넌트 테스트는 통과, 실브라우저의 PrimeReact 전역 ESC 처리에서 실패. 진단 데이터는 P2-6 검수 노트 addendum). 바깥 클릭은 정상이라 경미. **P5-5에서 처리.**
@@ -77,7 +77,7 @@ Wave 5  P7-1 → P7-2 → P7-3 → P7-5 최종 인수  (에이전트 J + 오케�
 ## 3. 운영 규약 (Phase 2에서 검증된 방식)
 
 - **오케스트레이터**: 발주(워커=Sonnet, worktree 격리, 백그라운드) → 완료 시 diff 리뷰(계약/경계/default 보존) → integration 머지 → 웨이브 단위 런타임 검수(V4~V7) → 다음 발주. 태스크 1개=커밋 1개, 워커는 V1/V2(+V3)까지만.
-- **워커 프롬프트 필수 요소**: ①`git checkout -b <브랜치> pathfinder-ui-integration` 후 HEAD 해시 검증 ②마스터 계획서 §1 불변 원칙 ③파일 경계 명시 ④검수 명령(작업 전 기준 카운트 → 신규 에러 0) ⑤커밋 규약 ⑥앱 구동 금지.
+- **워커 프롬프트 필수 요소**: ①`git checkout -b <브랜치> main` 후 HEAD 해시 검증 ②마스터 계획서 §1 불변 원칙 ③파일 경계 명시 ④검수 명령(작업 전 기준 카운트 → 신규 에러 0) ⑤커밋 규약 ⑥앱 구동 금지.
 
 ### 함정 목록 (실제로 겪은 것 — 반드시 읽을 것)
 1. **에이전트 worktree 격리가 조용히 실패할 수 있다.** 완료 알림에 worktree 블록이 없으면 그 에이전트는 메인 워크트리에서 작업한 것 — 메인 워크트리 브랜치가 바뀌었는지 즉시 확인하라. (실제로 발생: 머지가 엉뚱한 브랜치를 전진시킴. 머지 전 `git branch --show-current` 확인 습관화.)

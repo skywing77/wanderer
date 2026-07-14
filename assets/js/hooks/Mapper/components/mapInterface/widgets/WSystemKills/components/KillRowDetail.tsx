@@ -134,6 +134,7 @@ export const KillRowDetail = ({ killDetails, systemName, onlyOneSystem, classNam
   return (
     <div
       className={clsx(
+        classes.pathfinderKillRow,
         'h-10 flex items-center border-b border-stone-800',
         'text-xs whitespace-nowrap overflow-hidden leading-none',
         'px-1',
@@ -153,7 +154,7 @@ export const KillRowDetail = ({ killDetails, systemName, onlyOneSystem, classNam
               <img
                 src={victimShipUrl}
                 alt="Victim Ship"
-                className={clsx(classes.killRowImage, 'w-full h-full object-contain')}
+                className={clsx(classes.killRowImage, classes.shipImage, 'w-full h-full object-contain')}
               />
             </a>
           </div>
@@ -203,10 +204,10 @@ export const KillRowDetail = ({ killDetails, systemName, onlyOneSystem, classNam
           <div className="truncate text-stone-400">
             {!onlyOneSystem && systemName ? (
               <>
-                {systemName} / <span className="ml-1 text-red-400">{killTimeAgo}</span>
+                {systemName} / <span className={clsx(classes.killTime, 'ml-1 text-red-400')}>{killTimeAgo}</span>
               </>
             ) : (
-              <span className="text-red-400">{killTimeAgo}</span>
+              <span className={clsx(classes.killTime, 'text-red-400')}>{killTimeAgo}</span>
             )}
           </div>
         </div>

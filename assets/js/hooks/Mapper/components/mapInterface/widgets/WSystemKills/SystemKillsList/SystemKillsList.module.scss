@@ -1,0 +1,10 @@
+.KillList {
+  :global(.pathfinder-theme) & {
+    border-top: 1px solid var(--pf-gray-dark, #313335);
+    background: var(--pf-bg, #05050a);
+
+    :global(.p-virtualscroller-content) {
+      padding: 3px;
+    }
+  }
+}

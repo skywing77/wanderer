@@ -4,6 +4,7 @@ import { VirtualScroller } from 'primereact/virtualscroller';
 import { useSystemKillsItemTemplate } from '../hooks/useSystemKillsItemTemplate';
 import clsx from 'clsx';
 import { WithClassName } from '@/hooks/Mapper/types/common.ts';
+import classes from './SystemKillsList.module.scss';
 
 export const KILLS_ROW_HEIGHT = 40;
 
@@ -55,6 +56,7 @@ export const SystemKillsList = ({
       itemSize={KILLS_ROW_HEIGHT}
       itemTemplate={itemTemplate}
       className={clsx(
+        classes.KillList,
         'w-full flex-1 select-none !h-full overflow-x-hidden overflow-y-auto custom-scrollbar',
         className,
       )}

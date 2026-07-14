@@ -12,6 +12,7 @@ export const LocalCharactersItemTemplate = ({ showShipName, ...options }: LocalC
     <div
       className={clsx(
         classes.CharacterRow,
+        { [classes.CompactRow]: options.compact },
         'box-border flex items-center w-full whitespace-nowrap overflow-hidden text-ellipsis min-w-[0px] ',
         'px-1',
         {

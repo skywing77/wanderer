@@ -3,6 +3,11 @@
   gap: 2px;
   align-items: center;
   flex-wrap: wrap;
+
+  :global(.pathfinder-theme) & {
+    gap: 4px;
+    min-height: 14px;
+  }
 }
 
 .RouteSystem {
@@ -12,8 +17,29 @@
   cursor: pointer;
   transition: opacity 200ms;
   opacity: 1;
+
+  :global(.pathfinder-theme) & {
+    width: 10px;
+    height: 10px;
+    border: 1px solid color-mix(in srgb, currentColor 40%, #05050a);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #05050a, 0 0 5px currentColor;
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+
+    &:hover {
+      transform: scale(1.25);
+      box-shadow: 0 0 0 1px #05050a, 0 0 8px currentColor;
+    }
+  }
 }
 
 .Faded {
   opacity: 0.3;
+
+  :global(.pathfinder-theme) & {
+    opacity: 0.22;
+  }
 }

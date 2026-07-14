@@ -6,8 +6,43 @@
   @apply bg-transparent transition-all hover:bg-stone-900 hover:border-stone-700;
 }
 
+.pathfinderKillRow {
+  :global(.pathfinder-theme) & {
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    border-left-color: var(--pf-gray-dark, #313335);
+    background: var(--pf-gray-darkest, #1d1d1d);
+
+    &:hover {
+      border-color: var(--pf-blue, #428bca);
+      background: var(--pf-gray-darker, #2b2b2b);
+    }
+  }
+}
+
 .killRowImage {
   @apply border border-stone-800 rounded-[4px] object-contain;
+
+  :global(.pathfinder-theme) & {
+    border-color: var(--pf-gray-dark, #313335);
+    border-radius: 1px;
+    background: #05050a;
+  }
+}
+
+.shipImage {
+  :global(.pathfinder-theme) & {
+    padding: 2px;
+    border-left: 2px solid var(--pf-teal, #6caead);
+  }
+}
+
+.killTime {
+  :global(.pathfinder-theme) & {
+    color: var(--pf-teal, #6caead) !important;
+    font-family: monospace;
+    font-size: 11px;
+  }
 }
 
 .attackerCountLabel {

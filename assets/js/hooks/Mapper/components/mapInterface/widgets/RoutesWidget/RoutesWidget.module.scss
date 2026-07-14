@@ -7,9 +7,51 @@
   row-gap: 2px;
 
   font-size: 12px;
+
+  :global(.pathfinder-theme) & {
+    grid-template-columns: minmax(108px, auto) 24px minmax(0, 1fr);
+    column-gap: 7px;
+    row-gap: 5px;
+    padding: 7px !important;
+    color: var(--pf-gray-lightest, #eaeaea);
+
+    > div:nth-child(3n + 1) {
+      min-height: 23px;
+      padding: 3px 5px;
+      border-left: 2px solid var(--pf-blue, #428bca);
+      background: var(--pf-gray-darkest, #1d1d1d);
+    }
+
+    > div:nth-child(3n + 2) {
+      color: var(--pf-gray-light, #adadad);
+      font-family: monospace;
+    }
+
+    > div:nth-child(3n) {
+      min-height: 23px;
+      padding: 4px 5px;
+      border: 1px solid var(--pf-gray-dark, #313335);
+      background: var(--pf-bg, #05050a);
+    }
+  }
 }
 
 .RemoveBtn {
   font-size: 9px;
   opacity: 0.3;
+
+  :global(.pathfinder-theme) & {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--pf-gray-dark, #313335);
+    border-radius: 2px;
+    color: var(--pf-teal, #6caead);
+    background: var(--pf-gray-darker, #2b2b2b);
+    opacity: 1;
+
+    &:hover {
+      border-color: var(--pf-blue, #428bca);
+      color: #fff;
+    }
+  }
 }

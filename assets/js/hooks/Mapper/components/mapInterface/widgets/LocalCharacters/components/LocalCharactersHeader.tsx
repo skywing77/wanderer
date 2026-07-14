@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import clsx from 'clsx';
 import useMaxWidth from '@/hooks/Mapper/hooks/useMaxWidth';
 import { LayoutEventBlocker, TooltipPosition, WdCheckbox, WdTooltipWrapper } from '@/hooks/Mapper/components/ui-kit';
+import classes from '../LocalCharacters.module.scss';
 
 interface LocalCharactersHeaderProps {
   sortedCount: number;
@@ -29,7 +30,7 @@ export const LocalCharactersHeader: React.FC<LocalCharactersHeaderProps> = ({
   return (
     <div className="flex w-full items-center text-xs justify-between" ref={headerRef}>
       <div data-widget-title className="flex-shrink-0 select-none mr-2">
-        Local{showList ? ` [${sortedCount}]` : ''}
+        Local{showList && <span className={classes.CountBadge}> [{sortedCount}]</span>}
       </div>
       <LayoutEventBlocker className="flex items-center gap-2 justify-end">
         <div className="flex items-center gap-2">

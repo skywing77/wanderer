@@ -66,11 +66,22 @@ export const useContextMenuRootHandlers = ({ onAddSystem, onCommand }: UseContex
     });
   }, []);
 
+  // Pure client-side reactflow selection ops (no OutCommand, no event contract).
+  const onSelectAll = useCallback(() => {
+    rf.setNodes(nds => nds.map(node => (node.selected ? node : { ...node, selected: true })));
+  }, [rf]);
+
+  const onDeselectAll = useCallback(() => {
+    rf.setNodes(nds => nds.map(node => (node.selected ? { ...node, selected: false } : node)));
+  }, [rf]);
+
   return {
     handleRootContext,
     pasteSystemsAndConnections,
     contextMenuRef,
     onAddSystem: onAddSystemCallback,
     onPasteSystemsAnsConnections,
+    onSelectAll,
+    onDeselectAll,
   };
 };

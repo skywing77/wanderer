@@ -6,6 +6,8 @@ import { PasteSystemsAndConnections } from '@/hooks/Mapper/components/map/compon
 import { useMapState } from '@/hooks/Mapper/components/map/MapProvider.tsx';
 import { checkPermissions } from '@/hooks/Mapper/components/map/helpers';
 import { MenuItemWithInfo, WdMenuItem } from '@/hooks/Mapper/components/ui-kit';
+import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import clsx from 'clsx';
 
 export interface ContextMenuRootProps {
@@ -13,6 +15,8 @@ export interface ContextMenuRootProps {
   pasteSystemsAndConnections: PasteSystemsAndConnections | undefined;
   onAddSystem(): void;
   onPasteSystemsAnsConnections(): void;
+  onSelectAll?(): void;
+  onDeselectAll?(): void;
 }
 
 export const ContextMenuRoot: React.FC<ContextMenuRootProps> = ({
@@ -20,10 +24,16 @@ export const ContextMenuRoot: React.FC<ContextMenuRootProps> = ({
   onAddSystem,
   onPasteSystemsAnsConnections,
   pasteSystemsAndConnections,
+  onSelectAll,
+  onDeselectAll,
 }) => {
   const {
     data: { options, userPermissions },
   } = useMapState();
+  const {
+    storedSettings: { interfaceSettings },
+  } = useMapRootState();
+  const isPathfinderTheme = interfaceSettings.theme === AvailableThemes.pathfinder;
 
   const items: MenuItem[] = useMemo(() => {
     const allowPaste = checkPermissions(userPermissions, options.allowed_paste_for);
@@ -64,8 +74,34 @@ export const ContextMenuRoot: React.FC<ContextMenuRootProps> = ({
             },
           ]
         : []),
+      // Pathfinder-style pane menu adds client-side selection helpers (mirrors the
+      // original "select all" map-menu item, plus a deselect counterpart).
+      ...(isPathfinderTheme
+        ? [
+            { separator: true },
+            {
+              label: 'Select All',
+              icon: 'pi pi-check-square',
+              command: () => onSelectAll?.(),
+            },
+            {
+              label: 'Deselect',
+              icon: PrimeIcons.BAN,
+              command: () => onDeselectAll?.(),
+            },
+          ]
+        : []),
     ];
-  }, [userPermissions, options, onAddSystem, pasteSystemsAndConnections, onPasteSystemsAnsConnections]);
+  }, [
+    userPermissions,
+    options,
+    onAddSystem,
+    pasteSystemsAndConnections,
+    onPasteSystemsAnsConnections,
+    isPathfinderTheme,
+    onSelectAll,
+    onDeselectAll,
+  ]);
 
   return (
     <>

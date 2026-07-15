@@ -2,12 +2,14 @@ import { ConnectionType, MassState, ShipSizeStatus, SolarSystemConnection, TimeS
 import clsx from 'clsx';
 import { PrimeIcons } from 'primereact/api';
 import { ContextMenu } from 'primereact/contextmenu';
+import { ConfirmDialog } from 'primereact/confirmdialog';
 import { MenuItem } from 'primereact/menuitem';
 import React, { RefObject, useMemo } from 'react';
 import { Edge } from 'reactflow';
 import { LifetimeActionsWrapper } from '@/hooks/Mapper/components/map/components/ContextMenuConnection/LifetimeActionsWrapper.tsx';
 import { MassStatusActionsWrapper } from '@/hooks/Mapper/components/map/components/ContextMenuConnection/MassStatusActionsWrapper.tsx';
 import { ShipSizeActionsWrapper } from '@/hooks/Mapper/components/map/components/ContextMenuConnection/ShipSizeActionsWrapper.tsx';
+import { ConnectionConfirm } from '@/hooks/Mapper/components/map/components/ContextMenuConnection/useContextMenuConnectionHandlers.ts';
 import classes from './ContextMenuConnection.module.scss';
 import { getSystemStaticInfo } from '@/hooks/Mapper/mapRootProvider/hooks/useLoadSystemStatic.ts';
 import { isNullsecSpace } from '@/hooks/Mapper/components/map/helpers/isKnownSpace.ts';
@@ -22,6 +24,9 @@ export interface ContextMenuConnectionProps {
   onToggleMassSave(isLocked: boolean): void;
   onHide(): void;
   edge?: Edge<SolarSystemConnection>;
+  confirm?: ConnectionConfirm | null;
+  onConfirmAccept?(): void;
+  onConfirmHide?(): void;
 }
 
 export const ContextMenuConnection: React.FC<ContextMenuConnectionProps> = ({
@@ -34,6 +39,9 @@ export const ContextMenuConnection: React.FC<ContextMenuConnectionProps> = ({
   onToggleMassSave,
   onHide,
   edge,
+  confirm,
+  onConfirmAccept,
+  onConfirmHide,
 }) => {
   const items: MenuItem[] = useMemo(() => {
     if (!edge) {
@@ -139,6 +147,15 @@ export const ContextMenuConnection: React.FC<ContextMenuConnectionProps> = ({
   return (
     <>
       <ContextMenu model={items} ref={contextMenuRef} onHide={onHide} breakpoint="767px" className="!w-[250px]" />
+      <ConfirmDialog
+        visible={confirm != null}
+        onHide={() => onConfirmHide?.()}
+        message={confirm?.message}
+        header="Confirm"
+        icon="pi pi-exclamation-triangle text-orange-400"
+        acceptClassName="p-button-danger"
+        accept={() => onConfirmAccept?.()}
+      />
     </>
   );
 };

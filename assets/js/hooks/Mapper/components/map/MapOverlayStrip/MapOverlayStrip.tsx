@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import clsx from 'clsx';
 import useLocalStorageState from 'use-local-storage-state';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { InterfaceStoredSettings } from '@/hooks/Mapper/mapRootProvider/types.ts';
+import { useMapState } from '@/hooks/Mapper/components/map/MapProvider.tsx';
 import classes from './MapOverlayStrip.module.scss';
 
 // Persist only the collapse flag; the toggle states live in interfaceSettings.
@@ -33,14 +33,14 @@ export const MapOverlayStrip = () => {
     storedSettings: { interfaceSettings, setInterfaceSettings },
   } = useMapRootState();
 
+  // EOL hover is a hover-reveal action (pathfinder connectionEol). The flag lives
+  // in MapProvider so SolarSystemEdge can render elapsed-time badges (P5-7).
+  const { update, data: mapData } = useMapState();
+  const eolHover = mapData.eolHoverActive;
+
   const [collapsed, setCollapsed] = useLocalStorageState<boolean>(COLLAPSE_STORAGE_KEY, {
     defaultValue: false,
   });
-
-  // EOL hover is a hover-reveal action (pathfinder connectionEol). P5-7 turns
-  // this into elapsed-time badges on EOL connections; here it only lights the
-  // icon so the affordance is visible.
-  const [eolHover, setEolHover] = useState(false);
 
   const toggleSetting = (key: ToggleKey) => setInterfaceSettings(x => ({ ...x, [key]: !x[key] }));
 
@@ -54,8 +54,8 @@ export const MapOverlayStrip = () => {
               className={clsx(classes.IconBtn, { [classes.Active]: eolHover })}
               aria-label="EOL elapsed time"
               title="EOL — hover to reveal elapsed time"
-              onMouseEnter={() => setEolHover(true)}
-              onMouseLeave={() => setEolHover(false)}
+              onMouseEnter={() => update({ eolHoverActive: true })}
+              onMouseLeave={() => update({ eolHoverActive: false })}
             >
               <i className="pi pi-hourglass" />
             </button>

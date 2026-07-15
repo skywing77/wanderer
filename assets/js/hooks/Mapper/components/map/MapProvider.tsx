@@ -12,6 +12,8 @@ export type MapData = MapUnionTypes & {
   linkedSigEveId: string;
   localShowShipName: boolean;
   systemHighlighted: string | undefined;
+  // P5-7: pathfinder overlay-strip hourglass hover -> reveal EOL elapsed badges.
+  eolHoverActive: boolean;
 };
 
 interface MapProviderProps {
@@ -46,6 +48,7 @@ const INITIAL_DATA: MapData = {
   pings: [],
   localShowShipName: false,
   systemHighlighted: undefined,
+  eolHoverActive: false,
 };
 
 export interface MapContextProps {

@@ -193,4 +193,77 @@
   .p-tooltip.p-tooltip-left .p-tooltip-arrow {
     border-left-color: var(--pf-teal-darkest);
   }
+
+  // Sidebar-based dialogs (OnTheMap, Connections). Match the Bootstrap-3 modal
+  // look of .p-dialog: dark teal header bar, thin border, gray body.
+  .p-sidebar {
+    background-color: var(--pf-gray-darkest);
+    border: 1px solid var(--pf-gray);
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-sidebar .p-sidebar-header {
+    background-color: var(--pf-teal-darkest);
+    border-bottom: 1px solid var(--pf-teal-dark);
+    color: var(--pf-gray-lightest);
+  }
+
+  .p-sidebar .p-sidebar-header .p-sidebar-close,
+  .p-sidebar .p-sidebar-header .p-sidebar-icon {
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-sidebar .p-sidebar-header .p-sidebar-close:enabled:hover,
+  .p-sidebar .p-sidebar-header .p-sidebar-icon:enabled:hover {
+    background-color: var(--pf-teal-darker);
+    color: var(--pf-white);
+  }
+
+  .p-sidebar .p-sidebar-content {
+    background-color: var(--pf-gray-darkest);
+    color: var(--pf-gray-lighter);
+  }
+
+  // Vertical tab dialogs (Tracking, MapSettings, Signature settings). Reskin the
+  // existing vertical-tabs layout (prime-fixes/fix-tabs.scss) with pf tokens;
+  // only colors change so the right-edge selected indicator stays intact.
+  .vertical-tabs-container .p-tabview-nav li {
+    background-color: var(--pf-gray-darker);
+    border-right-color: var(--pf-gray);
+  }
+
+  .vertical-tabs-container .p-tabview-nav li:hover {
+    background-color: var(--pf-gray-dark);
+    border-right-color: var(--pf-teal-lighter);
+  }
+
+  .vertical-tabs-container .p-tabview-nav li .p-tabview-nav-link {
+    color: var(--pf-gray-lighter);
+  }
+
+  .vertical-tabs-container .p-tabview-nav li.p-tabview-selected {
+    background-color: var(--pf-gray-darkest);
+    border-right-color: var(--pf-blue);
+  }
+
+  .vertical-tabs-container .p-tabview-nav li.p-tabview-selected .p-tabview-nav-link {
+    color: var(--pf-blue);
+  }
+
+  .vertical-tabs-container .p-tabview-panels {
+    background-color: var(--pf-gray-darkest);
+    color: var(--pf-gray-lighter);
+  }
+}
+
+// Body-level portal target for Pathfinder overlays (see MapRootContent). Carries
+// the theme class for scoped skinning, but must never paint or capture pointer
+// events itself; the overlays it hosts position themselves (fixed/absolute).
+.pathfinder-theme.pathfinder-overlay-root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  background-color: transparent;
 }

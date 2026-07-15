@@ -36,12 +36,33 @@ export const MapRootContent = () => {
   const { setAppendTo } = useContext(PrimeReactContext);
 
   useLayoutEffect(() => {
-    // PrimeReact portals default to document.body. Only Pathfinder overlays need
-    // to move inside the scoped theme root; Default keeps the existing behavior.
-    const appendTarget = isPathfinderTheme ? themeRootRef.current : null;
-    setAppendTo?.(appendTarget);
+    // Default keeps PrimeReact's document.body portal.
+    if (!isPathfinderTheme) {
+      setAppendTo?.(null);
+      return;
+    }
 
-    return () => setAppendTo?.(null);
+    // Pathfinder overlays must render inside a `.pathfinder-theme` element so the
+    // scoped skin rules apply. The obvious target is `themeRootRef`, but that div
+    // lives inside the Phoenix LiveView phx-hook subtree that hosts the whole
+    // React app (assets/js/hooks/Mapper/index.tsx mounts createRoot on the hook
+    // element). Portaling every overlay into that LiveView/ReactFlow-managed
+    // subtree regressed Escape-to-close: PrimeReact registers its close-on-escape
+    // handler on `document` (useGlobalOnEscapeKey), but a popup mounted deep in
+    // that host does not deliver the Escape keydown to the document-level registry
+    // the way the default document.body portal does. So we portal into a dedicated
+    // body-level container that still carries the theme class — overlays get the
+    // pathfinder skin *and* sit where PrimeReact expects them (jsdom/component
+    // tests always passed because there is no LiveView/ReactFlow host there).
+    const overlayRoot = document.createElement('div');
+    overlayRoot.className = 'pathfinder-theme pathfinder-overlay-root';
+    document.body.appendChild(overlayRoot);
+    setAppendTo?.(overlayRoot);
+
+    return () => {
+      setAppendTo?.(null);
+      overlayRoot.remove();
+    };
   }, [isPathfinderTheme, setAppendTo]);
 
   const [showOnTheMap, setShowOnTheMap] = useState(false);

@@ -723,6 +723,24 @@ export const STATUS_CLASSES: Record<number, string> = {
   [STATUSES.dangerous]: 'eve-system-status-dangerous',
 };
 
+// P5-4: single source of truth for the wanderer-status -> pathfinder-palette
+// mapping. Each wanderer status keeps its identity but is dressed in a
+// pathfinder colour family via the CSS variable named here. These variables are
+// defined under the `.pathfinder-theme` scope in
+// map/styles/pathfinder-theme.scss and consumed as the node border colour
+// (SolarSystemNodeTheme.module.scss) and the status-submenu circle colour.
+// The `updateSystemStatus` event payload is unaffected — this is colour only.
+// Rationale/table: docs/ui-port/notes/P5-4-status-mapping.md.
+export const PF_STATUS_COLOR_VARS: Record<STATUSES, string> = {
+  [STATUSES.unknown]: '--pf-status-unknown',
+  [STATUSES.home]: '--pf-status-home',
+  [STATUSES.friendly]: '--pf-status-friendly',
+  [STATUSES.lookingFor]: '--pf-status-lookingFor',
+  [STATUSES.warning]: '--pf-status-warning',
+  [STATUSES.target]: '--pf-status-target',
+  [STATUSES.dangerous]: '--pf-status-dangerous',
+};
+
 export const TYPE_NAMES_ORDER = [ConnectionType.wormhole, ConnectionType.gate, ConnectionType.bridge];
 
 export const TYPE_NAMES = {

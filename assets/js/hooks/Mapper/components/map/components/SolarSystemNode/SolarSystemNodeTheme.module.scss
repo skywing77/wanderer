@@ -1,20 +1,57 @@
 @use './SolarSystemNodeDefault.module.scss';
 
 /* ---------------------------------------------
-   Only override what's different from the base
-   Currently none required
+   Pathfinder theme node overrides.
+   This module is only used when theme === pathfinder (getThemeBehavior), so
+   everything here is naturally scoped away from the default theme.
+
+   P5-4: status is expressed as the node border colour, driven by the
+   --pf-status-* tokens (map/styles/pathfinder-theme.scss). Wanderer keeps all
+   7 statuses; each maps to a pathfinder colour family. Mapping rationale:
+   docs/ui-port/notes/P5-4-status-mapping.md.
 ---------------------------------------------- */
 
 .RootCustomNode {
   &.eve-system-status-home {
-    border: 1px solid var(--eve-solar-system-status-color-home-dark30);
-    background-image: linear-gradient(
-        275deg,
-        var(--eve-solar-system-status-home),
-        transparent
-    );
+    border: 1px solid var(--pf-status-home);
+    background-image: linear-gradient(275deg, var(--eve-solar-system-status-home), transparent);
     &.selected {
-      border-color: var(--eve-solar-system-status-color-home);
+      border-color: var(--pf-status-home);
+    }
+  }
+
+  &.eve-system-status-friendly {
+    border: 1px solid var(--pf-status-friendly);
+    &.selected {
+      border-color: var(--pf-status-friendly);
+    }
+  }
+
+  &.eve-system-status-lookingFor {
+    border: 1px solid var(--pf-status-lookingFor);
+    &.selected {
+      border-color: var(--pf-status-lookingFor);
+    }
+  }
+
+  &.eve-system-status-warning {
+    border: 1px solid var(--pf-status-warning);
+    &.selected {
+      border-color: var(--pf-status-warning);
+    }
+  }
+
+  &.eve-system-status-target {
+    border: 1px solid var(--pf-status-target);
+    &.selected {
+      border-color: var(--pf-status-target);
+    }
+  }
+
+  &.eve-system-status-dangerous {
+    border: 1px solid var(--pf-status-dangerous);
+    &.selected {
+      border-color: var(--pf-status-dangerous);
     }
   }
 }

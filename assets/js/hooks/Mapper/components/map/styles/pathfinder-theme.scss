@@ -71,6 +71,28 @@ $homeDark30: color.adjust($homeBase, $lightness: -30%);
   --pf-status-empty: var(--pf-green);
   --pf-status-unscanned: var(--pf-teal-lighter);
 
+  /* P5-4: wanderer keeps all 7 statuses; each is dressed in a pathfinder colour
+     family (node border + status-submenu circle). Rationale + mapping table:
+     docs/ui-port/notes/P5-4-status-mapping.md. Mirrored in TS by
+     PF_STATUS_COLOR_VARS (components/map/constants.ts). */
+  --pf-status-unknown: transparent;
+  /* home is wanderer-only (no pathfinder analog); keep its established lime marker. */
+  --pf-status-home: var(--eve-solar-system-status-color-home);
+  /* --pf-status-friendly already defined above as var(--pf-blue) (pathfinder friendly). */
+  --pf-status-lookingFor: var(--pf-teal-lightest);
+  --pf-status-warning: var(--pf-orange);
+  --pf-status-target: var(--pf-indigo);
+  --pf-status-dangerous: var(--pf-red);
+
+  /* Recolour the status-submenu circles (eve-system-status-color-* classes read
+     these vars) to the pathfinder families. Node borders are handled directly in
+     SolarSystemNodeTheme.module.scss. home keeps its existing colour (below). */
+  --eve-solar-system-status-color-friendly: var(--pf-status-friendly);
+  --eve-solar-system-status-color-lookingFor: var(--pf-status-lookingFor);
+  --eve-solar-system-status-color-warning: var(--pf-status-warning);
+  --eve-solar-system-status-color-target: var(--pf-status-target);
+  --eve-solar-system-status-color-dangerous: var(--pf-status-dangerous);
+
   /* React Flow overrides consumed by useBackgroundVars and existing map renderers. */
   --rf-bg-color: #000000;
   --rf-soft-bg-color: #282828;

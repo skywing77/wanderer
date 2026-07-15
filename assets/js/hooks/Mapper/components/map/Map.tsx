@@ -30,6 +30,8 @@ import {
   useContextMenuRootHandlers,
 } from './components';
 import { getBehaviorForTheme } from './helpers/getThemeBehavior';
+import { MapOverlayStrip } from './MapOverlayStrip';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import { useEdgesState, useMapHandlers, useNodesState, useUpdateNodes } from './hooks';
 import { useBackgroundVars } from './hooks/useBackgroundVars';
 import { MapViewport, OnMapAddSystemCallback, OnMapSelectionChange } from './map.types';
@@ -263,6 +265,8 @@ const MapComp = ({
           )}
           {isShowBackgroundPattern && <Background variant={variant} gap={gap} size={size} color={color} />}
         </ReactFlow>
+
+        {theme === AvailableThemes.pathfinder && <MapOverlayStrip />}
       </div>
 
       <ContextMenuRoot {...rootCtxProps} />

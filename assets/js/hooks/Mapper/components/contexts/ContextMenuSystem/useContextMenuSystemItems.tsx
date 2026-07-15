@@ -18,6 +18,7 @@ import { getSystemStaticInfo } from '@/hooks/Mapper/mapRootProvider/hooks/useLoa
 import { MapAddIcon, MapDeleteIcon } from '@/hooks/Mapper/icons';
 import { PingType } from '@/hooks/Mapper/types';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import clsx from 'clsx';
 import { MenuItem } from 'primereact/menuitem';
 import { MenuItemWithInfo, WdMenuItem } from '@/hooks/Mapper/components/ui-kit';
@@ -50,7 +51,9 @@ export const useContextMenuSystemItems = ({
 
   const {
     data: { pings, isSubscriptionActive },
+    storedSettings: { interfaceSettings },
   } = useMapRootState();
+  const isPathfinderTheme = interfaceSettings.theme === AvailableThemes.pathfinder;
 
   const ping = useMemo(() => (pings.length === 1 ? pings[0] : undefined), [pings]);
   const isShowPingBtn = useMemo(() => {
@@ -75,68 +78,65 @@ export const useContextMenuSystemItems = ({
       return [];
     }
 
-    return [
-      {
-        className: classes.FastActions,
-        template: () => {
+    // Building blocks shared by both the default and pathfinder-theme layouts.
+    // Behaviour/handlers are identical in both branches — only order/grouping differs.
+    const fastActionsItem: MenuItem = {
+      className: classes.FastActions,
+      template: () => {
+        return (
+          <FastSystemActions
+            systemId={systemId}
+            systemName={systemStaticInfo.solar_system_name}
+            regionName={systemStaticInfo.region_name}
+            isWH={isWormholeSpace(systemStaticInfo.system_class)}
+            showEdit
+            onOpenSettings={onOpenSettings}
+          />
+        );
+      },
+    };
+
+    const routeItem: MenuItem = {
+      label: !hubs.includes(systemId) ? 'Add Route' : 'Remove Route',
+      icon: !hubs.includes(systemId) ? (
+        <MapAddIcon className="mr-1 relative left-[-2px]" />
+      ) : (
+        <MapDeleteIcon className="mr-1 relative left-[-2px]" />
+      ),
+      command: onHubToggle,
+    };
+
+    const pingItem: MenuItem = {
+      command: () => onTogglePing(PingType.Rally, systemId, ping?.id, hasPing),
+      disabled: !isShowPingBtn,
+      template: () => {
+        const iconClasses = clsx({
+          'pi text-cyan-400 hero-signal': !hasPing,
+          'pi text-red-400 hero-signal-slash': hasPing,
+        });
+
+        if (isShowPingBtn) {
           return (
-            <FastSystemActions
-              systemId={systemId}
-              systemName={systemStaticInfo.solar_system_name}
-              regionName={systemStaticInfo.region_name}
-              isWH={isWormholeSpace(systemStaticInfo.system_class)}
-              showEdit
-              onOpenSettings={onOpenSettings}
-            />
+            <WdMenuItem icon={iconClasses} className="!ml-[-2px]">
+              {!hasPing ? 'Ping: RALLY' : 'Cancel: RALLY'}
+            </WdMenuItem>
           );
-        },
-      },
-      { separator: true },
-      getTags(),
-      getStatus(),
-      ...getLabels(),
-      ...getWaypointMenu(systemId, systemStaticInfo.system_class),
-      {
-        label: !hubs.includes(systemId) ? 'Add Route' : 'Remove Route',
-        icon: !hubs.includes(systemId) ? (
-          <MapAddIcon className="mr-1 relative left-[-2px]" />
-        ) : (
-          <MapDeleteIcon className="mr-1 relative left-[-2px]" />
-        ),
-        command: onHubToggle,
-      },
-      ...getUserRoutes(),
+        }
 
-      { separator: true },
-      {
-        command: () => onTogglePing(PingType.Rally, systemId, ping?.id, hasPing),
-        disabled: !isShowPingBtn,
-        template: () => {
-          const iconClasses = clsx({
-            'pi text-cyan-400 hero-signal': !hasPing,
-            'pi text-red-400 hero-signal-slash': hasPing,
-          });
-
-          if (isShowPingBtn) {
-            return (
-              <WdMenuItem icon={iconClasses} className="!ml-[-2px]">
-                {!hasPing ? 'Ping: RALLY' : 'Cancel: RALLY'}
-              </WdMenuItem>
-            );
-          }
-
-          return (
-            <MenuItemWithInfo
-              infoTitle="Locked. Ping can be set only for one system."
-              infoClass="pi-lock text-stone-500 mr-[12px]"
-            >
-              <WdMenuItem disabled icon={iconClasses} className="!ml-[-2px]">
-                {!hasPing ? 'Ping: RALLY' : 'Cancel: RALLY'}
-              </WdMenuItem>
-            </MenuItemWithInfo>
-          );
-        },
+        return (
+          <MenuItemWithInfo
+            infoTitle="Locked. Ping can be set only for one system."
+            infoClass="pi-lock text-stone-500 mr-[12px]"
+          >
+            <WdMenuItem disabled icon={iconClasses} className="!ml-[-2px]">
+              {!hasPing ? 'Ping: RALLY' : 'Cancel: RALLY'}
+            </WdMenuItem>
+          </MenuItemWithInfo>
+        );
       },
+    };
+
+    const lockUnlockItems: MenuItem[] = [
       ...(system.locked && canLockSystem
         ? [
             {
@@ -155,10 +155,11 @@ export const useContextMenuSystemItems = ({
             },
           ]
         : []),
+    ];
 
-      ...(canDeleteSystem && !system.locked
+    const deleteItems: MenuItem[] =
+      canDeleteSystem && !system.locked
         ? [
-            { separator: true },
             {
               command: onDeleteSystem,
               disabled: hasPing,
@@ -180,11 +181,50 @@ export const useContextMenuSystemItems = ({
               },
             },
           ]
-        : []),
+        : [];
+
+    if (isPathfinderTheme) {
+      // Pathfinder-style grouping: fast actions -> lock/rally (mirrors the original's
+      // "add system / lock / rally" cluster) -> status/tag/labels (original's colored
+      // status-circle submenu sits here) -> waypoint/routes -> delete at the bottom.
+      // Every wanderer item from the default layout below is still present, just reordered.
+      return [
+        fastActionsItem,
+        { separator: true },
+        ...lockUnlockItems,
+        pingItem,
+        { separator: true },
+        getStatus(),
+        getTags(),
+        ...getLabels(),
+        { separator: true },
+        ...getWaypointMenu(systemId, systemStaticInfo.system_class),
+        routeItem,
+        ...getUserRoutes(),
+        ...(deleteItems.length > 0 ? [{ separator: true }, ...deleteItems] : []),
+      ];
+    }
+
+    return [
+      fastActionsItem,
+      { separator: true },
+      getTags(),
+      getStatus(),
+      ...getLabels(),
+      ...getWaypointMenu(systemId, systemStaticInfo.system_class),
+      routeItem,
+      ...getUserRoutes(),
+
+      { separator: true },
+      pingItem,
+      ...lockUnlockItems,
+
+      ...(deleteItems.length > 0 ? [{ separator: true }, ...deleteItems] : []),
     ];
   }, [
     systemId,
     systems,
+    isPathfinderTheme,
     getTags,
     getStatus,
     getLabels,

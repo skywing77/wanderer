@@ -1,0 +1,56 @@
+// Pathfinder-only map overlay toggle strip, anchored to the canvas top-right.
+// --pf-* tokens resolve because the strip always renders inside `.pathfinder-theme`.
+.OverlayStrip {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 6;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.StripRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background-color: var(--pf-gray-darkest);
+  border: 1px solid var(--pf-gray);
+}
+
+.IconBtn,
+.CaretBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--pf-gray-lighter);
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+
+  i {
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  &:hover {
+    color: var(--pf-gray-lightest);
+    background-color: var(--pf-gray-dark);
+  }
+}
+
+.IconBtn.Active {
+  color: var(--pf-orange);
+}
+
+.CaretBtn {
+  color: var(--pf-gray-light);
+}

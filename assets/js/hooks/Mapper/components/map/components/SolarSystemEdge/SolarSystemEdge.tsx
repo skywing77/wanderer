@@ -1,14 +1,23 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import classes from './SolarSystemEdge.module.scss';
 import { EdgeLabelRenderer, EdgeProps, getBezierPath, Position, useStore } from 'reactflow';
 import { getEdgeParams } from '@/hooks/Mapper/components/map/utils.ts';
 import clsx from 'clsx';
-import { ConnectionType, MassState, ShipSizeStatus, SolarSystemConnection, TimeStatus } from '@/hooks/Mapper/types';
+import {
+  ConnectionInfoOutput,
+  ConnectionType,
+  MassState,
+  OutCommand,
+  ShipSizeStatus,
+  SolarSystemConnection,
+  TimeStatus,
+} from '@/hooks/Mapper/types';
 import { PrimeIcons } from 'primereact/api';
 import { WdTooltipWrapper } from '@/hooks/Mapper/components/ui-kit/WdTooltipWrapper';
 import { useMapState } from '@/hooks/Mapper/components/map/MapProvider.tsx';
 import { SHIP_SIZES_DESCRIPTION, SHIP_SIZES_NAMES_SHORT } from '@/hooks/Mapper/components/map/constants.ts';
+import { formatEolElapsed } from '@/hooks/Mapper/components/map/helpers/eolElapsed.ts';
 import { TooltipPosition } from '@/hooks/Mapper/components/ui-kit';
 
 const MAP_TRANSLATES: Record<string, string> = {
@@ -48,10 +57,47 @@ export const SolarSystemEdge = ({ id, source, target, markerEnd, style, data }: 
   const isBridge = data?.type === ConnectionType.bridge;
 
   const {
-    data: { isThickConnections },
+    data: { isThickConnections, eolHoverActive },
+    outCommand,
   } = useMapState();
 
   const [hovered, setHovered] = useState(false);
+
+  // EOL connections are those marked with the 1h/EOL time status (backend
+  // @connection_time_status_eol = 1). When the overlay strip's hourglass is
+  // hovered (P5-7), fetch the EOL mark time for each EOL connection in parallel
+  // (one getConnectionInfo per edge) and render an elapsed-time badge.
+  const isEol = data?.type === ConnectionType.wormhole && data?.time_status === TimeStatus._1h;
+  const connSource = data?.source;
+  const connTarget = data?.target;
+  const [eolMarkedAt, setEolMarkedAt] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!eolHoverActive || !isEol || !connSource || !connTarget) {
+      setEolMarkedAt(null);
+      return;
+    }
+
+    let cancelled = false;
+    outCommand<ConnectionInfoOutput>({
+      type: OutCommand.getConnectionInfo,
+      data: { from: connSource, to: connTarget },
+    })
+      .then(result => {
+        if (!cancelled) {
+          setEolMarkedAt(result?.marl_eol_time ?? null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setEolMarkedAt(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [eolHoverActive, isEol, connSource, connTarget, outCommand]);
 
   const [path, labelX, labelY, sx, sy, tx, ty, sourcePos, targetPos] = useMemo(() => {
     const { sx, sy, tx, ty, sourcePos, targetPos } = getEdgeParams(sourceNode!, targetNode!);
@@ -116,6 +162,15 @@ export const SolarSystemEdge = ({ id, source, target, markerEnd, style, data }: 
       />
 
       <EdgeLabelRenderer>
+        {eolHoverActive && isEol && eolMarkedAt && (
+          <div
+            className="absolute nodrag pointer-events-none flex items-center gap-1 whitespace-nowrap rounded border border-amber-500/40 bg-neutral-900/90 px-1 py-0.5 text-[10px] font-medium leading-none text-amber-200"
+            style={{ transform: `translate(-50%, -140%) translate(${labelX}px,${labelY}px)` }}
+          >
+            <i className="pi pi-hourglass text-[10px]" />
+            {formatEolElapsed(eolMarkedAt)}
+          </div>
+        )}
         <div
           className={clsx(
             classes.Handle,

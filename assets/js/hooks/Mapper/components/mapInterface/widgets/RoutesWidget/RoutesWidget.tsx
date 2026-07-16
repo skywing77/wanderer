@@ -29,6 +29,8 @@ import {
   RoutesImperativeHandle,
   RoutesWidgetProps,
 } from '@/hooks/Mapper/components/mapInterface/widgets/RoutesWidget/types.ts';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
+import { formatAverageSecurity, getAverageRouteSecurity } from './helpers';
 
 const sortByDist = (a: Route, b: Route) => {
   const distA = a.has_connection ? a.systems?.length || 0 : Infinity;
@@ -40,8 +42,10 @@ const sortByDist = (a: Route, b: Route) => {
 export const RoutesWidgetContent = () => {
   const {
     data: { selectedSystems, systems, isSubscriptionActive },
+    storedSettings: { interfaceSettings },
   } = useMapRootState();
   const { hubs = [], routesList, isRestricted, loading, nohubsPlaceholder } = useRouteProvider();
+  const isPathfinderTheme = interfaceSettings.theme === AvailableThemes.pathfinder;
 
   const [systemId] = selectedSystems;
 
@@ -135,6 +139,11 @@ export const RoutesWidgetContent = () => {
                   />
                 </div>
                 <div className="text-right pl-1">{route.has_connection ? (route.systems?.length ?? 2) : ''}</div>
+                {isPathfinderTheme && (
+                  <div className="text-right pl-1">
+                    {route.has_connection ? formatAverageSecurity(getAverageRouteSecurity(route.mapped_systems)) : ''}
+                  </div>
+                )}
                 <div className="pl-2 pb-0.5">
                   <RoutesList data={route} onContextMenu={handleContextMenu} />
                 </div>

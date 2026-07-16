@@ -4,9 +4,12 @@
   align-items: center;
   flex-wrap: wrap;
 
+  // Pathfinder renders the route as a continuous strip of touching square
+  // segments (REAL-UI-OBSERVATIONS.md §10a) rather than a list of spaced dots.
   :global(.pathfinder-theme) & {
-    gap: 4px;
-    min-height: 14px;
+    gap: 0;
+    row-gap: 1px;
+    min-height: 16px;
   }
 }
 
@@ -19,19 +22,26 @@
   opacity: 1;
 
   :global(.pathfinder-theme) & {
-    width: 10px;
-    height: 10px;
-    border: 1px solid color-mix(in srgb, currentColor 40%, #05050a);
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px #05050a, 0 0 5px currentColor;
+    width: 8px;
+    height: 16px;
+    border-radius: 0;
+    box-shadow: inset -1px 0 0 rgba(5, 5, 10, 0.55);
+    position: relative;
     transition:
       opacity 150ms ease,
       transform 150ms ease,
       box-shadow 150ms ease;
 
+    &:last-child {
+      box-shadow: none;
+    }
+
     &:hover {
-      transform: scale(1.25);
-      box-shadow: 0 0 0 1px #05050a, 0 0 8px currentColor;
+      z-index: 1;
+      transform: scaleY(1.2);
+      box-shadow:
+        0 0 0 1px #05050a,
+        0 0 6px currentColor;
     }
   }
 }
@@ -40,6 +50,13 @@
   opacity: 0.3;
 
   :global(.pathfinder-theme) & {
-    opacity: 0.22;
+    opacity: 0.25;
+  }
+}
+
+.NotFound {
+  :global(.pathfinder-theme) & {
+    color: var(--pf-red, #d9534f);
+    font-weight: 600;
   }
 }

@@ -474,3 +474,211 @@ signatures gauge/filter/leads-to against a scanned system, kills empty bar) —
 all behind the same EVE SSO login. D1 hardening (capture the edge in the
 confirm object) remains a recommended follow-up fix, pending the runtime
 repro attempt described in §4.
+
+## 10. Runtime session (2026-07-16, logged-in, HEAD `d47a0823`)
+
+EVE SSO login was provided by the orchestrator (tab `tab-1`, character
+present). Runtime assets were the integrated dev build at `d47a0823`
+(P4-8 + P4-9 merged). No source files were changed. This section records what
+was proven live, what changed status, and a **new runtime blocker** that
+stopped the rest.
+
+### 10.1 Test-map setup
+
+- The Wave-2 map name `pathfinder-ui-baseline` collided on create ("A map with
+  this name already exists") but was not present in the accessible Maps list,
+  so per instructions a fresh test map `pf-ui-wave3` was created (owner = the
+  logged-in character; "Allow only tracked characters" left **off**).
+- Added 4 systems via the empty-canvas **Add System** menu: **Jita, Hek,
+  Amarr, Rens**. Created **1** connection **Jita↔Amarr** by dragging from a
+  node handle. A 2nd connection could not be created reliably through the
+  browser-automation drag (ReactFlow's handle-connect only registered once
+  across many attempts — an automation-fidelity limitation, not a product
+  issue); one connection plus disposable ones was the plan for P5-3.
+- **Observation (minor):** the empty-canvas Add System silently no-op'd until a
+  character was tracked on the map (the add reached the client but no
+  server round-trip occurred; server log showed no add event). After enabling
+  tracking in Track & Follow, Add System worked. Worth confirming whether the
+  first-run no-op is expected (add-before-any-tracked-character).
+
+### 10.2 Proven live (runtime pass)
+
+- **Theme switch Default→Pathfinder** (Map Settings → Theme): confirmed. The
+  chrome changes to the two-row pathfinder header, panels dock at the bottom
+  (P3/P5-6 dock mode), widget titlebars go uppercase/skinned (P1-4), and the
+  Map Settings dialog gains the pathfinder skin (P1-3/P5-5). A "Pathfinder
+  panels: Docked panels" control appears. Round-trip back to Default also
+  worked. **runtime pass.**
+
+- **P5-5 overlay-root + ESC** — the core of the §5 open question:
+  - Structural: exactly **one** `.pathfinder-overlay-root` div exists, appended
+    at `document.body` level, and the open PrimeReact dialog is portaled
+    **inside** it (`dialog.closest('.pathfinder-overlay-root')` = true). This
+    confirms the P5-5 `appendTo` fix is in force at runtime.
+  - ESC: dispatching a faithful `Escape` KeyboardEvent (`key` **and**
+    `code:'Escape'`, `bubbles:true`) from the dialog's focused element
+    (`document.activeElement`, a `p-button` inside the dialog) **closed** the
+    dialog — `.p-dialog` count went 1→0 — in **both** pathfinder and default
+    theme. This is the meaningful proxy for a real keypress. **P5-5 ESC:
+    runtime pass** (with the tooling caveat below). This upgrades §5's verdict
+    from "resolved-in-code" toward "resolved-in-evidence".
+  - **Tooling artifact (important for anyone re-testing):** the
+    browser-automation "physical" Escape (`computer.key('Escape')`) delivers a
+    `KeyboardEvent` with an **empty `event.code`**. PrimeReact 10's global ESC
+    handler (`primereact/hooks` `onGlobalKeyDown`) early-returns unless
+    `event.code === 'Escape'`, so it ignores the automation key and the dialog
+    does **not** close via `computer.key`. A real hardware keyboard always sets
+    `code:'Escape'`, so this is an automation limitation, not a product bug —
+    but it means `computer.key('Escape')` is **not** a valid ESC test vector
+    here; a synthetic dispatch with `code` set (as used above) is.
+
+- **P5-6 overlay strip** (pathfinder theme):
+  - Strip present at the canvas top-right with all 5 controls: EOL hourglass,
+    K-space cloud, thick-connections share, unsplashed-sigs eye, and the
+    collapse caret. Absent under Default (gated on `theme === pathfinder`).
+  - Toggling cloud / thick / eye flips `aria-pressed` and writes to
+    `map-user-settings-v3["pf-ui-wave3"].interface.{isShowKSpace,
+    isThickConnections,isShowUnsplashedSignatures}` = true — **per-map storage
+    confirmed live**.
+  - The collapse caret flips the standalone global key
+    `pf:map-overlay-strip:collapsed` to `"true"` and hides the 4 toggle buttons
+    (only the Expand caret remains) — **the per-map-vs-global split from the
+    notes is confirmed live**.
+  - All these values (theme=pathfinder, 3 toggles=true, collapse=true) were
+    still present in `localStorage` after a reload — the persistence write path
+    is correct. Visual re-render after reload could **not** be confirmed (see
+    the blocker in 10.4).
+  - **P5-6: runtime pass** for presence, the 3 toggles, per-map storage, the
+    collapse/global-key behaviour, and Default absence. F5 **visual**
+    re-render remains unconfirmed (blocker).
+
+### 10.3 Not reached this session (still BLOCKED — now on a loaded map, not just login)
+
+P5-2 (status changes/node colours/F5/Default menu), P5-3 (confirm
+Cancel/Accept, D1 repro, connection ops, two-session broadcast), P5-4 (node
+border colours/payload/F5), P5-7 (EOL badge on a 1H connection), P4-8 (routes
+security strip with data), P4-9 (signatures gauge/filter/leads-to, kills empty
+bar), plus P5-6 F5 **visual** re-render, the Default-theme visual regression
+pass, and the orphan-`pathfinder-overlay-root`-on-theme-toggle check. All are
+blocked by the runtime blocker below.
+
+### 10.4 New runtime blocker — map stuck on the global Loader after first session
+
+After the first successful pathfinder session, **every** subsequent load of the
+map (F5, in-app navigate, and a brand-new browser tab) leaves it stuck on the
+global `.Loader`: React never reaches `isReady`/`map_loaded?`, so no theme
+wrapper mounts (falls back to `default-theme`), no widgets/dock render, and
+**0** nodes appear. Reproduced across 3 reloads + 1 fresh tab, each time
+waited 15-20 s.
+
+Diagnostics collected:
+- Server log: the LiveView socket connects on each load and the Map Reconciler
+  reports the map server started (`total_started_maps: 1`) with **no**
+  errors/warnings. No crash, no flash error.
+- Client console: only normal `phx … update` logs; **no** React error, and the
+  ErrorBoundary fallback is not the thing on screen (the on-screen element is a
+  loading overlay + backdrop, and an empty `default-theme` section).
+- Version gate ruled out: client bundle `wandererLastVersion` = `1.101.4`
+  matches server `@version` `1.101.4`, so the `ui_loaded` version check
+  (`map_core_event_handler.ex:176`, which silently no-ops on mismatch) is
+  **not** the cause.
+- Root cause not fully isolated. It is an **app-initialization/handshake
+  condition** (candidates: the `ui_loaded`-cache vs delayed `:load_map` race in
+  `map_core_event_handler.ex` / `map_live.ex`; or a `check_map_access` /
+  `needs_tracking_setup` interaction after I toggled the character's tracking
+  off and on) — **not** a P5 feature under test, but it blocks reaching any of
+  the 10.3 items live.
+
+**What would unblock 10.3:** a freshly (re)started map server or a known-good
+map session that reliably loads — e.g. restart the `wanderer` container's
+Phoenix server, or provide a map that is already loaded in the browser — with a
+tracked character present and "Allow only tracked characters" off. With a
+stable loaded session the 10.3 checklist can be run as written.
+
+### 10.5 Console / server-log health this session (superseded by §11)
+
+Welcome page and the initial map load: browser console had **no errors** (only
+benign `phx update` logs and the pre-existing `Unknown command: show_tracking`
+/ deprecated-`project` warnings already noted in the handoff). Server
+`/tmp/phx.log` across the whole session: **no crashes, no exceptions**; only
+normal request logs, Kills-client websocket reconnects, and Map Reconciler
+stats with `cache_inconsistencies: 0 / zombie_maps: 0`. The one
+`[warning] Map creation failed` line corresponds to my first create attempt
+that hit the >20-char name-length validation, not a server fault.
+
+## 11. Runtime session continuation (2026-07-16, orchestrator, HEAD `d47a0823`)
+
+The §10 session ended at its 10.4 blocker (session limit + stuck loader).
+The orchestrator restarted the container's Phoenix server (`pkill beam` +
+`mix phx.server`), after which the map loaded reliably enough to run the
+entire remaining checklist on the `pf-ui-wave3` test map in the logged-in
+Browser-pane session, plus a second tab of the same account for broadcast
+checks. Server-side proof for every mutation below is also visible in the
+map's own Audit page (statuses 2/3/4/5/0 as numeric enums, mass_status 1→2,
+ship_size_type 1, locked true, time_status 1, Connection Removed, 3 Hub Added,
+Signatures Added) — i.e. the `updateSystemStatus`/connection event contracts
+are confirmed live, not just by diff.
+
+### 11.1 Final per-task results
+
+| Task | Runtime result | Evidence highlights |
+|---|---|---|
+| P5-2 | **runtime pass** | Pathfinder menu shows the regrouped item set (fast actions, Lock, Ping, Status, Tag, Labels, Add Route, Delete; Waypoint/User-Routes correctly conditional). All 7 statuses clicked; "Clear" appears only once a status is set; current status highlighted. F5 kept `target`. Default menu retains the original order (Tag→Status→Labels→Add Route→Ping→Lock→Delete). |
+| P5-3 | **runtime pass** (scope-change confirm untestable here) | Lifetime 1H, mass Half→Verge, ship size M, Save mass lock (re-open shows active state), canvas Add System (used by §10 to build the map), Select All (3/3) / Deselect (0). Confirm dialog: Cancel preserves the edge; Accept deletes it (server + audit + broadcast). "Set as Bridge" requires two nullsec endpoints — not present on this map; left unverified. |
+| P5-3 D1 repro | **not reproducible via mouse** | With the confirm dialog open, right-clicking another edge opens **no** context menu; `.p-dialog-mask` (pointer-events: auto) intercepts. Static-analysis mitigation (§4) confirmed live. Hardening still recommended, priority lowered. |
+| P5-4 | **runtime pass** | Node border computed styles matched the mapping exactly: dangerous `rgb(217,83,79)`, home `rgb(197,253,67)`, friendly `rgb(66,139,202)`, lookingFor `rgb(108,174,173)`, warning `rgb(226,138,13)`, target `rgb(121,134,203)`, clear → status class removed. F5 persistence; audit log shows the unchanged numeric-enum payload. |
+| P5-5 | **runtime pass** (MapSettings exercised; other dialogs covered by §10.2's ESC/portal proof) | Map user settings opened via header menu, tab switching + widget toggles work, ESC (trusted `code:'Escape'` dispatch) closes it in both themes. Exactly one `document.body`-level `.pathfinder-overlay-root` exists; after Pathfinder→Default it is removed (0), after switching back exactly 1 — no orphans across repeated round-trips. |
+| P5-6 | **runtime pass** | Strip present under Pathfinder only (0 strip buttons + 0 overlay roots under Default). 3 canvas toggles write per-map `map-user-settings-v3` flags; after multiple reloads and theme round-trips the buttons re-render `aria-pressed=true` matching storage (the §10.2 "visual re-render unconfirmed" gap is closed). Collapse caret flips the standalone global key both ways. |
+| P5-7 | **runtime pass** | Made a real EOL edge (lifetime 1H on a live connection → server `marl_eol_time`). Hovering the strip hourglass rendered the badge (`pi-hourglass` + "1m 51s" — matching actual elapsed time); un-hover removed it. Fetch-error path not induced (indistinguishable-by-design, see D2). |
+| P4-8 | **runtime pass** | Route rows render `system | jumps | avg-sec | strip`: Jita→Amarr 11 jumps / 0.73 with **11** touching 8×16px square segments (border-radius 0) in security colors; Thera 12/0.46; after a direct map connection was added the same row live-recomputed to 1 jump / 0.90 / 1 segment. Unreachable hub `J100001` renders red **Not Found**. Default theme: dot chain + plain "No connection" preserved (seen live). |
+| P4-9 | **runtime pass** | Pasted 3 test signatures (synthetic paste event): scan gauge **67%** (2 resolved / 1 unknown — matches `getScanProgress` semantics), `Show [All▾]` quick filter (Anomalies → 0 rows → All → 3 rows, gauge intact), `Leads to` column present under Pathfinder and **absent under Default**, ADDED freshness amber on fresh rows. Kills empty state: full-width `_EmptyStatusBar_` bar, bg `rgb(79,158,79)` (=--pf-green-dark), 100% width, "No kills found within the last 4h" (timeRange interpolated); Default keeps the centered plain text. Undo/lazy-delete not re-exercised this session (unchanged code paths; paste/link flows verified in Wave 2). |
+| Two-session broadcast | **runtime pass** | Second tab (same account): mass-status change appeared live without reload; Accept-delete broadcast removed the edge in the other session. |
+
+### 11.2 New runtime defects found (not P5 feature regressions)
+
+- **R1 — Medium, app-init/session layer (pre-existing suspect, upstream candidate):
+  intermittent LiveView session desync.** Three manifestations in one session:
+  (a) §10.4's stuck-on-Loader remount (reproduced again on the first tab after
+  several reloads); (b) the tab that issued a confirm-delete kept rendering the
+  deleted edge while the server and the second session were correct; (c) the
+  second tab once transiently lost a node+edge until reload. In every case the
+  server state stayed correct (audit log + other session agree) and a reload
+  (or server restart for the stuck loader) recovered. A healthy tab performing
+  the same confirm-delete updates itself instantly — so this is **not** a
+  P5-3-path regression; it is a session/handshake reliability issue and blocks
+  nothing in Wave 3 scope. Repro conditions not yet isolated (multi-tab +
+  remount traffic suspected).
+- **R2 — Low, pathfinder header hit-area overlap.** At 1340px viewport width
+  the header "Menu" button's center is covered by the LiveView top-bar chevron
+  (`elementFromPoint` → `i.pi.pi-chevron-down`), so real clicks toggle the
+  LiveView bar instead of opening the menu (programmatic `.click()` opens it
+  fine, and all 7 relocated items are present and functional). Same family as
+  the P2-6 finding #1 overlap; needs a z-index/offset fix in a later polish task.
+- **Minor**: empty-canvas Add System silently no-ops until a character is
+  tracked on the map (§10.1 observation, unchanged).
+
+### 11.3 Session health and residue
+
+- Browser console: **0 errors** across both tabs for the whole session.
+  Server `/tmp/phx.log`: **0 `[error]` lines, 0 exceptions**.
+- Test residue on the disposable `pf-ui-wave3` map (created by §10): systems
+  Jita/Hek/Amarr, 3 test signatures on Jita (COD-001..003), route hubs
+  Amarr/Thera/J100001, no connections, Jita status cleared. Left in place for
+  user inspection; safe to delete the map entirely.
+- Screenshots were reviewed live and intentionally **not archived** (map audit
+  page and header include the character name/portrait) — same convention as
+  Wave 2 / P2-6.
+
+### 11.4 Remaining BLOCKED items (unchanged)
+
+- Restricted-permission account checks (menu gating) — no such account exists
+  (open since P2-6).
+- P5-3 scope-change (bridge↔wormhole) confirm dialog — needs two nullsec
+  systems on a map.
+- Full 6-dialog ESC sweep under real hardware keyboards (automation cannot send
+  a trusted `code:'Escape'`; trusted-synthetic dispatch was accepted as the
+  proxy, see §10.2).
+
+With §11, every P5-2..P5-7 and P4-8/P4-9 acceptance item that this
+environment can exercise is **runtime pass**. Wave 3's integrated acceptance
+is closed except the three narrow items above. Wave 4 remains not started.

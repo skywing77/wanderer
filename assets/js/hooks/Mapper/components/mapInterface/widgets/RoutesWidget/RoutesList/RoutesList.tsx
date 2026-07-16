@@ -6,6 +6,8 @@ import { getBackgroundClass, getShapeClass } from '@/hooks/Mapper/components/map
 import { MouseEvent, useCallback, useRef, useState } from 'react';
 import { Commands } from '@/hooks/Mapper/types';
 import { emitMapEvent } from '@/hooks/Mapper/events';
+import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 
 export type RouteSystemProps = {
   destination: number;
@@ -32,6 +34,16 @@ export const RouteSystem = ({
   onContextMenu,
 }: RouteSystemProps) => {
   const tooltipRef = useRef<WdTooltipHandlers>(null);
+  const {
+    storedSettings: { interfaceSettings },
+  } = useMapRootState();
+  const isPathfinderTheme = interfaceSettings.theme === AvailableThemes.pathfinder;
+
+  // Pathfinder's reference strip (REAL-UI-OBSERVATIONS.md §10a) always renders a
+  // uniform security-colored square segment per jump - it does not distinguish
+  // wormhole/pochven shapes the way the map canvas nodes do. Default theme keeps
+  // the existing per-type shape (circle/triangle/square) unchanged.
+  const shapeClass = isPathfinderTheme ? '' : getShapeClass(system_class, triglavian_invasion_status);
 
   const handleContext = useCallback(
     (e: MouseEvent) => {
@@ -75,7 +87,7 @@ export const RouteSystem = ({
           classes.RouteSystem,
           // `tooltip-route-sys_${destination}_${solar_system_id}`,
           getBackgroundClass(system_class, security),
-          getShapeClass(system_class, triglavian_invasion_status),
+          shapeClass,
           { [classes.Faded]: faded },
         )}
       ></div>
@@ -90,6 +102,10 @@ export interface RoutesListProps {
 
 export const RoutesList = ({ data, onContextMenu }: RoutesListProps) => {
   const [selected, setSelected] = useState<number | null>(null);
+  const {
+    storedSettings: { interfaceSettings },
+  } = useMapRootState();
+  const isPathfinderTheme = interfaceSettings.theme === AvailableThemes.pathfinder;
 
   const handleClick = useCallback(
     (systemId: number) => emitMapEvent({ name: Commands.centerSystem, data: systemId?.toString() }),
@@ -97,7 +113,13 @@ export const RoutesList = ({ data, onContextMenu }: RoutesListProps) => {
   );
 
   if (!data.has_connection) {
-    return <div className="text-stone-400">No connection</div>;
+    // Pathfinder reference (REAL-UI-OBSERVATIONS.md §10a) shows this state as red "Not Found" text.
+    // Default theme keeps its existing "No connection" copy/styling unchanged.
+    return isPathfinderTheme ? (
+      <div className={classes.NotFound}>Not Found</div>
+    ) : (
+      <div className="text-stone-400">No connection</div>
+    );
   }
 
   return (

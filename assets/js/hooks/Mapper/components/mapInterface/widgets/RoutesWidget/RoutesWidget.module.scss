@@ -8,26 +8,31 @@
 
   font-size: 12px;
 
+  // Pathfinder adds an "average security" column (jump count + average security
+  // + route strip, see REAL-UI-OBSERVATIONS.md §10a), so each route row is 4
+  // cells wide here instead of Default's 3 - the nth-child striping below is
+  // 4n-based to match. Default theme's 3-column grid above is untouched.
   :global(.pathfinder-theme) & {
-    grid-template-columns: minmax(108px, auto) 24px minmax(0, 1fr);
+    grid-template-columns: minmax(108px, auto) 24px 34px minmax(0, 1fr);
     column-gap: 7px;
     row-gap: 5px;
     padding: 7px !important;
     color: var(--pf-gray-lightest, #eaeaea);
 
-    > div:nth-child(3n + 1) {
+    > div:nth-child(4n + 1) {
       min-height: 23px;
       padding: 3px 5px;
       border-left: 2px solid var(--pf-blue, #428bca);
       background: var(--pf-gray-darkest, #1d1d1d);
     }
 
-    > div:nth-child(3n + 2) {
+    > div:nth-child(4n + 2),
+    > div:nth-child(4n + 3) {
       color: var(--pf-gray-light, #adadad);
       font-family: monospace;
     }
 
-    > div:nth-child(3n) {
+    > div:nth-child(4n) {
       min-height: 23px;
       padding: 4px 5px;
       border: 1px solid var(--pf-gray-dark, #313335);

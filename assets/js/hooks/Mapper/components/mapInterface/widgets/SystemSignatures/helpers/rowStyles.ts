@@ -17,12 +17,21 @@ export function getSignatureRowClass(
   row: ExtendedSystemSignature,
   selectedSignatures: ExtendedSystemSignature[],
   colorByType?: boolean,
+  // Pathfinder-only: also color the "Updated" column by its own freshness,
+  // the same way the "Added" column has always been colored (both themes,
+  // pre-existing behavior - left untouched above). Gating this parameter to
+  // the Pathfinder theme at the call site keeps Default's Updated column
+  // exactly as it renders today.
+  showUpdatedFreshness?: boolean,
 ): string {
   const isSelected = selectedSignatures.some(s => s.eve_id === row.eve_id);
 
   const baseCls = [
     classes.TableRowCompact,
     getRowBackgroundColor(row.inserted_at ? new Date(row.inserted_at) : undefined),
+    showUpdatedFreshness
+      ? getRowBackgroundColor(row.updated_at ? new Date(row.updated_at) : undefined, 'ssc-updated')
+      : undefined,
     colorByType ? groupClasses[row.group] : undefined,
     'transition duration-200 my-2 hover:bg-purple-400/20',
   ];

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import {
   InfoDrawer,
   LayoutEventBlocker,
@@ -6,12 +6,22 @@ import {
   TooltipPosition,
   WdCheckbox,
   WdImgButton,
+  WdTooltipWrapper,
 } from '@/hooks/Mapper/components/ui-kit';
 import { PrimeIcons } from 'primereact/api';
 import { CheckboxChangeEvent } from 'primereact/checkbox';
-import { WdTooltipWrapper } from '@/hooks/Mapper/components/ui-kit/WdTooltipWrapper';
+import { Dropdown, DropdownChangeEvent } from 'primereact/dropdown';
 import useMaxWidth from '@/hooks/Mapper/hooks/useMaxWidth.ts';
 import { COMPACT_MAX_WIDTH } from '@/hooks/Mapper/components/mapInterface/widgets/SystemSignatures/constants.ts';
+import {
+  applyQuickFilter,
+  getQuickFilterOptions,
+  getQuickFilterValue,
+  ScanProgress,
+} from '@/hooks/Mapper/components/mapInterface/widgets/SystemSignatures/helpers';
+import { SignatureSettingsType } from '@/hooks/Mapper/constants/signatures.ts';
+import { useTheme } from '@/hooks/Mapper/hooks/useTheme.ts';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import clsx from 'clsx';
 import styles from './SystemSignatureHeader.module.scss';
@@ -24,6 +34,9 @@ export type HeaderProps = {
   undoCountdown?: number;
   onUndoClick: () => void;
   onSettingsClick: () => void;
+  scanProgress: ScanProgress;
+  quickFilterSettings: SignatureSettingsType;
+  onQuickFilterChange: (patch: Partial<SignatureSettingsType>) => void;
 };
 
 export const SystemSignaturesHeader = ({
@@ -34,6 +47,9 @@ export const SystemSignaturesHeader = ({
   undoCountdown,
   onUndoClick,
   onSettingsClick,
+  scanProgress,
+  quickFilterSettings,
+  onQuickFilterChange,
 }: HeaderProps) => {
   const {
     data: { selectedSystems },
@@ -44,6 +60,17 @@ export const SystemSignaturesHeader = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const isCompact = useMaxWidth(containerRef, COMPACT_MAX_WIDTH);
+
+  const theme = useTheme();
+  const isPathfinderTheme = theme === AvailableThemes.pathfinder;
+
+  const quickFilterOptions = useMemo(() => getQuickFilterOptions(), []);
+  const quickFilterValue = useMemo(() => getQuickFilterValue(quickFilterSettings), [quickFilterSettings]);
+
+  const handleQuickFilterChange = useCallback(
+    (e: DropdownChangeEvent) => onQuickFilterChange(applyQuickFilter(e.value)),
+    [onQuickFilterChange],
+  );
 
   return (
     <div ref={containerRef} className={clsx(styles.Header, 'w-full')}>
@@ -58,6 +85,29 @@ export const SystemSignaturesHeader = ({
         </div>
 
         <LayoutEventBlocker className="flex gap-2.5">
+          {isPathfinderTheme && !isCompact && scanProgress.total > 0 && (
+            <WdTooltipWrapper content={`Scanned ${scanProgress.scanned} of ${scanProgress.total} signatures`}>
+              <div className={styles.ScanGauge}>
+                <div className={styles.ScanGaugeFill} style={{ width: `${scanProgress.percent}%` }} />
+                <span className={styles.ScanGaugeLabel}>{scanProgress.percent}%</span>
+              </div>
+            </WdTooltipWrapper>
+          )}
+
+          {isPathfinderTheme && !isCompact && (
+            <WdTooltipWrapper content="Quick group filter">
+              <div className="flex items-center gap-1">
+                <span className="text-stone-400">Show</span>
+                <Dropdown
+                  value={quickFilterValue}
+                  options={quickFilterOptions}
+                  onChange={handleQuickFilterChange}
+                  className={styles.QuickFilterDropdown}
+                />
+              </div>
+            </WdTooltipWrapper>
+          )}
+
           <WdTooltipWrapper content="Enable Lazy delete">
             <WdCheckbox
               size="xs"

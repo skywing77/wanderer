@@ -15,6 +15,7 @@ import {
   COMPACT_MAX_WIDTH,
   getGroupIdByRawGroup,
   GROUPS_LIST,
+  LEADS_TO_COLUMN_WIDTH,
   MEDIUM_MAX_WIDTH,
   OTHER_COLUMNS_WIDTH,
 } from '@/hooks/Mapper/components/mapInterface/widgets/SystemSignatures/constants';
@@ -27,12 +28,15 @@ import {
   renderDescription,
   renderIcon,
   renderInfoColumn,
+  renderLinkedSystem,
   renderUpdatedTimeLeft,
 } from '@/hooks/Mapper/components/mapInterface/widgets/SystemSignatures/renders';
 import { SETTINGS_KEYS, SIGNATURE_WINDOW_ID, SignatureSettingsType } from '@/hooks/Mapper/constants/signatures.ts';
 import { useClipboard, useHotkey } from '@/hooks/Mapper/hooks';
 import useMaxWidth from '@/hooks/Mapper/hooks/useMaxWidth';
+import { useTheme } from '@/hooks/Mapper/hooks/useTheme.ts';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import { getSignatureRowClass } from '../helpers/rowStyles';
 import styles from './SystemSignaturesContent.module.scss';
 
@@ -84,6 +88,9 @@ export const SystemSignaturesContent = ({
   const isCompact = useMaxWidth(tableRef, COMPACT_MAX_WIDTH);
   const isMedium = useMaxWidth(tableRef, MEDIUM_MAX_WIDTH);
 
+  const theme = useTheme();
+  const isPathfinderTheme = theme === AvailableThemes.pathfinder;
+
   const { clipboardContent, setClipboardContent } = useClipboard();
 
   const deletedSignatures = useMemo(() => signatures.filter(s => s.deleted), [signatures]);
@@ -116,8 +123,9 @@ export const SystemSignaturesContent = ({
   const handleResize = useCallback(() => {
     if (!tableRef.current) return;
 
-    setNameColumnWidth(`${tableRef.current.offsetWidth - OTHER_COLUMNS_WIDTH}px`);
-  }, []);
+    const leadsToWidth = isPathfinderTheme ? LEADS_TO_COLUMN_WIDTH : 0;
+    setNameColumnWidth(`${tableRef.current.offsetWidth - OTHER_COLUMNS_WIDTH - leadsToWidth}px`);
+  }, [isPathfinderTheme]);
 
   useEffect(() => {
     if (!tableRef.current) return;
@@ -216,8 +224,14 @@ export const SystemSignaturesContent = ({
     tooltipRef.current?.hide();
   }, []);
 
-  const refVars = useRef({ settings, selectedSignatures, settingsSignatures, settingsSignaturesUpdate });
-  refVars.current = { settings, selectedSignatures, settingsSignatures, settingsSignaturesUpdate };
+  const refVars = useRef({
+    settings,
+    selectedSignatures,
+    settingsSignatures,
+    settingsSignaturesUpdate,
+    isPathfinderTheme,
+  });
+  refVars.current = { settings, selectedSignatures, settingsSignatures, settingsSignaturesUpdate, isPathfinderTheme };
 
   // @ts-ignore
   const getRowClassName = useCallback(rowData => {
@@ -229,6 +243,9 @@ export const SystemSignaturesContent = ({
       rowData as ExtendedSystemSignature,
       refVars.current.selectedSignatures || [],
       refVars.current.settings[SETTINGS_KEYS.COLOR_BY_TYPE] as boolean,
+      // Updated-column freshness color is Pathfinder-only (see rowStyles.ts);
+      // Default keeps the Updated column exactly as it renders today.
+      refVars.current.isPathfinderTheme,
     );
   }, []);
 
@@ -321,6 +338,20 @@ export const SystemSignaturesContent = ({
                 sortable
               />
             )}
+            {isPathfinderTheme && (
+              <Column
+                field="linked_system"
+                header="Leads to"
+                body={renderLinkedSystem}
+                bodyClassName="text-ellipsis overflow-hidden whitespace-nowrap"
+                style={{
+                  minWidth: LEADS_TO_COLUMN_WIDTH,
+                  maxWidth: LEADS_TO_COLUMN_WIDTH,
+                  width: LEADS_TO_COLUMN_WIDTH,
+                }}
+                hidden={isCompact || isMedium}
+              />
+            )}
             {showAddedColumn && (
               <Column
                 field="inserted_at"
@@ -339,7 +370,7 @@ export const SystemSignaturesContent = ({
                 dataType="date"
                 body={renderUpdatedTimeLeft}
                 style={{ minWidth: 70, maxWidth: 80 }}
-                bodyClassName="text-ellipsis overflow-hidden whitespace-nowrap"
+                bodyClassName="ssc-updated text-ellipsis overflow-hidden whitespace-nowrap"
                 sortable
               />
             )}

@@ -17,3 +17,54 @@
     filter: drop-shadow(0 0 3px rgb(217 83 79 / 40%));
   }
 }
+
+// Scan progress gauge and quick group filter are only rendered in the
+// Pathfinder theme (gated in SystemSignatureHeader.tsx), so these rules don't
+// need their own `:global(.pathfinder-theme)` guard to keep Default untouched
+// - they simply never mount there.
+.ScanGauge {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--pf-gray-darker);
+  border: 1px solid var(--pf-gray);
+}
+
+.ScanGaugeFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--pf-green);
+  transition: width 0.2s ease;
+}
+
+.ScanGaugeLabel {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pf-gray-lightest);
+  text-shadow: 0 0 2px rgb(0 0 0 / 60%);
+}
+
+.QuickFilterDropdown {
+  height: 20px;
+  min-width: 84px;
+  font-size: 11px;
+
+  :global(.p-dropdown-label) {
+    padding: 1px 6px;
+    line-height: 18px;
+  }
+
+  :global(.p-dropdown-trigger) {
+    width: 18px;
+  }
+}

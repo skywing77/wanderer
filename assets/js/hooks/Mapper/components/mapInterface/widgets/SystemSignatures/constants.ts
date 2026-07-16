@@ -22,6 +22,10 @@ export const FINAL_DURATION_MS = 10000;
 export const COMPACT_MAX_WIDTH = 260;
 export const MEDIUM_MAX_WIDTH = 380;
 export const OTHER_COLUMNS_WIDTH = 276;
+// Width of the Pathfinder-only "Leads to" column (see SystemSignaturesContent),
+// factored out so the Info column's dynamic width calculation can account for
+// it only when that column is actually rendered.
+export const LEADS_TO_COLUMN_WIDTH = 100;
 
 export const GROUPS_LIST = [
   SignatureGroup.GasSite,

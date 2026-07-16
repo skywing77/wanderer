@@ -3,6 +3,7 @@ import { SETTINGS_KEYS, SIGNATURE_WINDOW_ID, SignatureSettingsType } from '@/hoo
 import { useHotkey } from '@/hooks/Mapper/hooks/useHotkey';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { useCallback, useMemo, useState } from 'react';
+import { getScanProgress } from './helpers';
 import { useSignatureUndo } from './hooks/useSignatureUndo';
 import { useSystemSignaturesData } from './hooks/useSystemSignaturesData';
 import { SystemSignaturesHeader } from './SystemSignatureHeader';
@@ -47,6 +48,7 @@ export const SystemSignatures = () => {
 
   const sigCount = useMemo(() => signatures.length, [signatures]);
   const deletedSignatures = useMemo(() => signatures.filter(s => s.deleted), [signatures]);
+  const scanProgress = useMemo(() => getScanProgress(signatures), [signatures]);
 
   const { countdown, handleUndo } = useSignatureUndo(systemId, settingsSignatures, deletedSignatures, outCommand);
 
@@ -79,6 +81,9 @@ export const SystemSignatures = () => {
           onLazyDeleteChange={handleLazyDeleteToggle}
           onUndoClick={handleUndo}
           onSettingsClick={openSettings}
+          scanProgress={scanProgress}
+          quickFilterSettings={settingsSignatures}
+          onQuickFilterChange={settingsSignaturesUpdate}
         />
       }
       windowId={SIGNATURE_WINDOW_ID}

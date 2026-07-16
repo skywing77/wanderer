@@ -1,0 +1,12 @@
+// Pathfinder-only full-width "No kills ..." status bar (see WSystemKills.tsx -
+// only rendered when theme === AvailableThemes.pathfinder, so Default's
+// existing plain-text empty state is untouched).
+.EmptyStatusBar {
+  width: 100%;
+  flex-shrink: 0;
+  padding: 6px 10px;
+  background-color: var(--pf-green-dark, #4f9e4f);
+  color: var(--pf-white, #fff);
+  border-top: 1px solid var(--pf-green, #5cb85c);
+  border-bottom: 1px solid var(--pf-green, #5cb85c);
+}

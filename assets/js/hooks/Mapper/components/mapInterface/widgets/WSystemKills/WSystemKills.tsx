@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
+import clsx from 'clsx';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
+import { useTheme } from '@/hooks/Mapper/hooks/useTheme.ts';
 import { Widget } from '@/hooks/Mapper/components/mapInterface/components';
 import { SystemKillsList } from './SystemKillsList';
 import { KillsHeader } from './components/SystemKillsHeader';
@@ -7,6 +10,7 @@ import { useSystemKills } from './hooks/useSystemKills';
 import { KillsSettingsDialog } from './components/SystemKillsSettingsDialog';
 import { isWormholeSpace } from '@/hooks/Mapper/components/map/helpers/isWormholeSpace';
 import { getSystemStaticInfo } from '@/hooks/Mapper/mapRootProvider/hooks/useLoadSystemStatic';
+import styles from './WSystemKills.module.scss';
 
 const SystemKillsContent = () => {
   const {
@@ -14,6 +18,9 @@ const SystemKillsContent = () => {
     outCommand,
     storedSettings: { settingsKills },
   } = useMapRootState();
+
+  const theme = useTheme();
+  const isPathfinderTheme = theme === AvailableThemes.pathfinder;
 
   const [systemId] = selectedSystems || [];
   const whCacheRef = useMemo(() => new Map<number, boolean>(), []);
@@ -84,6 +91,16 @@ const SystemKillsContent = () => {
   }
 
   if (!filteredKills || filteredKills.length === 0) {
+    if (isPathfinderTheme) {
+      return (
+        <div className="w-full h-full flex flex-col">
+          <div className={clsx(styles.EmptyStatusBar, 'select-none text-center text-xs')}>
+            No kills found within the last {settingsKills.timeRange}h
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="w-full h-full flex items-center justify-center">
         <span className="select-none text-center text-stone-400/80 text-sm">No kills found</span>

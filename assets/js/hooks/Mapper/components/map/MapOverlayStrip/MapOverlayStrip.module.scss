@@ -2,7 +2,18 @@
 // --pf-* tokens resolve because the strip always renders inside `.pathfinder-theme`.
 .OverlayStrip {
   position: absolute;
-  top: 6px;
+  // No ancestor between this element and the viewport is positioned, so these
+  // offsets resolve against the initial containing block. The pathfinder
+  // header chrome (Topbar.module.scss .HeaderRow 40px + MapTabs .Tab row
+  // 32px = 72px, border-box) overlays the same top-right corner and hosts
+  // the Search/Menu actions there; at top: 6px this strip (z-index 6) sat on
+  // top of those buttons and stole their clicks (Wave 3 audit defect R2 —
+  // elementFromPoint at the Menu button center returned this strip's
+  // pi-chevron-down collapse caret). 72px chrome + 6px gap keeps the strip
+  // at the visible canvas top-right without intersecting the header row
+  // (y 0-40) or the tabs row (y 40-72) at any viewport width, since both
+  // the header actions and this strip are right-edge-anchored.
+  top: 78px;
   right: 6px;
   z-index: 6;
   display: flex;

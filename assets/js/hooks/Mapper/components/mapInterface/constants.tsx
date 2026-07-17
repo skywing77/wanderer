@@ -1,6 +1,7 @@
 import { WindowProps } from '@/hooks/Mapper/components/ui-kit/WindowManager/types.ts';
 import {
   CommentsWidget,
+  ConnectionMassWidget,
   LocalCharacters,
   SystemInfo,
   SystemSignatures,
@@ -24,6 +25,7 @@ export enum WidgetsIds {
   kills = 'kills',
   comments = 'comments',
   userRoutes = 'userRoutes',
+  connectionMass = 'connectionMass',
 }
 
 export const STORED_VISIBLE_WIDGETS_DEFAULT = [
@@ -97,6 +99,13 @@ export const DEFAULT_WIDGETS: WindowProps[] = [
     zIndex: 0,
     content: () => <CommentsWidget />,
   },
+  {
+    id: WidgetsIds.connectionMass,
+    position: { x: 270, y: 530 },
+    size: { width: 300, height: 320 },
+    zIndex: 0,
+    content: () => <ConnectionMassWidget />,
+  },
 ];
 
 type WidgetsCheckboxesType = {
@@ -140,5 +149,9 @@ export const WIDGETS_CHECKBOXES_PROPS: WidgetsCheckboxesType = [
   {
     id: WidgetsIds.comments,
     label: 'Comments',
+  },
+  {
+    id: WidgetsIds.connectionMass,
+    label: 'Connection Mass',
   },
 ];

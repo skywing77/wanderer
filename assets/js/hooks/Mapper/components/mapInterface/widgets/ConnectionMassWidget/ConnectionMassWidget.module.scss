@@ -1,0 +1,238 @@
+// Base layout rules apply in both themes so the widget never breaks under
+// Default (REAL-UI-OBSERVATIONS.md §10b visuals are added only under the
+// `.pathfinder-theme` scope below).
+.ConnectionMassRoot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 4px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+}
+
+.FieldsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.LockedInfo {
+  align-self: flex-end;
+}
+
+.FieldRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.FieldRowPf {
+  :global(.pathfinder-theme) & {
+    padding: 1px 4px;
+
+    &:nth-child(odd) {
+      background: rgb(33 44 48 / 40%);
+    }
+  }
+}
+
+.FieldLabel {
+  color: var(--pf-gray-lighter, #9ca3af);
+  text-transform: capitalize;
+}
+
+.FieldValue {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+}
+
+.UndefinedValue {
+  color: var(--pf-red, #d9534f);
+  font-weight: 600;
+}
+
+.MassValue {
+  color: var(--pf-orange, #e28a0d);
+  font-weight: 600;
+}
+
+.UnknownWhBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pf-yellow, #e2ce48);
+  border: 1px solid var(--pf-yellow, #e2ce48);
+}
+
+.GaugeBar {
+  display: flex;
+  gap: 1px;
+  width: 90px;
+}
+
+.GaugeSegment {
+  flex: 1;
+  height: 8px;
+  background: var(--pf-gray-dark, #313335);
+  border-radius: 1px;
+}
+
+.GaugeNormal {
+  background: var(--pf-green, #5cb85c);
+}
+
+.GaugeHalf {
+  background: var(--pf-yellow, #e2ce48);
+}
+
+.GaugeVerge {
+  background: var(--pf-red, #d9534f);
+}
+
+.GaugeUnknown {
+  background: var(--pf-gray-light, #63676a);
+}
+
+.LogTable {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.LogHeader {
+  display: grid;
+  grid-template-columns: 24px 60px 1fr 18px;
+  gap: 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--pf-gray-lighter, #9ca3af);
+  padding: 2px 2px;
+  border-bottom: 1px solid var(--pf-gray-dark, rgba(255, 255, 255, 0.1));
+  flex-shrink: 0;
+}
+
+.LogBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.LogRow {
+  display: grid;
+  grid-template-columns: 24px 60px 1fr 18px;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 2px;
+  font-size: 11px;
+
+  :global(.pathfinder-theme) & {
+    &:nth-child(odd) {
+      background: rgb(33 44 48 / 30%);
+    }
+  }
+}
+
+.ColIndex {
+  color: var(--pf-gray-lighter, #9ca3af);
+}
+
+.ColMass {
+  color: var(--pf-orange, #e28a0d);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ColLog {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.LogName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 90px;
+}
+
+.LogTime {
+  margin-left: auto;
+  color: var(--pf-gray-lighter, #9ca3af);
+  white-space: nowrap;
+  padding-right: 2px;
+}
+
+.LogFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  padding: 3px 4px;
+  flex-shrink: 0;
+  border-top: 1px solid var(--pf-gray-dark, rgba(255, 255, 255, 0.1));
+  color: var(--pf-gray-lighter, #9ca3af);
+}
+
+.PaginationControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.PageButton {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 12px;
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.EmptyState {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--pf-gray-lighter, #9ca3af);
+  user-select: none;
+}
+
+.EmptyStateHint {
+  font-size: 13px;
+}
+
+.EmptyStateKeys {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.KeyCap {
+  padding: 1px 6px;
+  border: 1px solid var(--pf-gray-light, #63676a);
+  border-radius: 3px;
+  background: var(--pf-gray-darker, #2b2b2b);
+  font-family: monospace;
+}

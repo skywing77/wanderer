@@ -8,8 +8,12 @@ import { ctxManager } from '@/hooks/Mapper/utils/contextManager.ts';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types.ts';
 
-// Deferred confirmation (pathfinder theme only) for destructive/scope actions.
-export type ConnectionConfirm = { message: string; action: () => void };
+import { captureConnectionTarget } from './connectionConfirmTarget.ts';
+import type { ConnectionConfirm, ConnectionConfirmTarget } from './connectionConfirmTarget.ts';
+
+// Re-export so existing consumers (ContextMenuConnection.tsx, index.ts) keep
+// importing the confirm types from this hook module.
+export type { ConnectionConfirm, ConnectionConfirmTarget } from './connectionConfirmTarget.ts';
 
 export const useContextMenuConnectionHandlers = () => {
   const contextMenuRef = useRef<ContextMenu | null>(null);
@@ -33,22 +37,27 @@ export const useContextMenuConnectionHandlers = () => {
   };
 
   // Under the pathfinder theme, delete/scope-change go through a confirm dialog;
-  // the default theme keeps the original instant-execution behaviour.
-  const runOrConfirm = useCallback((action: () => void, message: string) => {
-    if (ref.current.isPathfinderTheme) {
-      setConfirm({ message, action });
+  // the default theme keeps the original instant-execution behaviour. Either
+  // way, the target edge is captured here — at request time — and threaded
+  // through explicitly, so a confirm dialog left open across a later
+  // right-click on a different edge cannot change what Accept acts on.
+  const runOrConfirm = useCallback((action: (target: ConnectionConfirmTarget) => void, message: string) => {
+    const target = captureConnectionTarget(ref.current.edge);
+    if (!target) {
       return;
     }
-    action();
+
+    if (ref.current.isPathfinderTheme) {
+      setConfirm({ message, action, target });
+      return;
+    }
+    action(target);
   }, []);
 
-  const rawDeleteConnection = useCallback(() => {
-    const { edge, outCommand } = ref.current;
-    if (!edge) {
-      return;
-    }
+  const rawDeleteConnection = useCallback((target: ConnectionConfirmTarget) => {
+    const { outCommand } = ref.current;
 
-    outCommand({ type: OutCommand.manualDeleteConnection, data: { source: edge.source, target: edge.target } });
+    outCommand({ type: OutCommand.manualDeleteConnection, data: { source: target.source, target: target.target } });
     setEdge(undefined);
     setConfirm(null);
   }, []);
@@ -74,18 +83,14 @@ export const useContextMenuConnectionHandlers = () => {
     setEdge(undefined);
   };
 
-  const rawChangeType = useCallback((type: ConnectionType) => {
-    const { edge, outCommand } = ref.current;
-
-    if (!edge) {
-      return;
-    }
+  const rawChangeType = useCallback((type: ConnectionType, target: ConnectionConfirmTarget) => {
+    const { outCommand } = ref.current;
 
     outCommand({
       type: OutCommand.updateConnectionType,
       data: {
-        source: edge.source,
-        target: edge.target,
+        source: target.source,
+        target: target.target,
         value: type,
       },
     });
@@ -94,7 +99,7 @@ export const useContextMenuConnectionHandlers = () => {
 
   const onChangeType = useCallback(
     (type: ConnectionType) =>
-      runOrConfirm(() => rawChangeType(type), 'Are you sure you want to change the connection scope?'),
+      runOrConfirm(target => rawChangeType(type, target), 'Are you sure you want to change the connection scope?'),
     [runOrConfirm, rawChangeType],
   );
 
@@ -160,12 +165,20 @@ export const useContextMenuConnectionHandlers = () => {
     });
   }, []);
 
-  // Keep `edge` set on menu close so a pending confirm dialog can still resolve
-  // after the menu unmounts; it is replaced on the next right-click.
+  // Keep `edge` set on menu close (it is replaced on the next right-click).
+  // A pending confirm no longer depends on this for correctness — its target
+  // is captured up front in `runOrConfirm` — but other menu-open handlers
+  // above still read `ref.current.edge` while the menu is visible.
   const onHide = useCallback(() => {}, []);
 
   const onConfirmAccept = useCallback(() => {
-    ref.current.confirm?.action();
+    const current = ref.current.confirm;
+    if (!current) {
+      return;
+    }
+    // Always resolve against the target captured when the confirm was
+    // raised (see `runOrConfirm`), not against whatever edge is live now.
+    current.action(current.target);
   }, []);
 
   const onConfirmHide = useCallback(() => setConfirm(null), []);

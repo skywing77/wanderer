@@ -327,6 +327,25 @@ defmodule WandererAppWeb.MapCoreEventHandler do
   end
 
   def handle_ui_event(
+        "get_server_status",
+        _,
+        socket
+      ) do
+    # P6-8: read-only view of the EVE server status that ServerStatusTracker
+    # already polls once a minute and caches. No ESI call happens here. When
+    # the cache is still cold right after boot we mirror ServerStatusLive's
+    # optimistic mount default (online). Payload carries only the public
+    # online flag and player count - no map data, tokens or user data.
+    {:ok, status} = WandererApp.Cache.lookup("server_status", %{players: 0, vip: false})
+
+    {:reply,
+     %{
+       online: not Map.get(status, :vip, false),
+       players: Map.get(status, :players, 0)
+     }, socket}
+  end
+
+  def handle_ui_event(
         "change_map",
         %{"map_slug" => target_slug},
         %{assigns: %{current_user: current_user, map_slug: current_slug}} = socket

@@ -301,6 +301,8 @@ export enum OutCommand {
   cancelPing = 'cancel_ping',
   startTracking = 'startTracking',
 
+  getServerStatus = 'get_server_status',
+
   // Only UI commands
   changeMap = 'change_map',
   openSettings = 'open_settings',

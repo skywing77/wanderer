@@ -1,0 +1,51 @@
+// P6-8 Tranquility status chip. Only rendered inside the Pathfinder branch of
+// Topbar, but colors still use --pf-* variables with neutral fallbacks so the
+// markup renders sanely even outside the .pathfinder-theme scope.
+.TqStatusRoot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 3px;
+  user-select: none;
+  white-space: nowrap;
+  color: var(--pf-gray-lighter, #adadad);
+
+  :global(.pathfinder-theme) & {
+    background: var(--pf-teal-darker, #212c30);
+    border: 1px solid var(--pf-gray-dark, #313335);
+  }
+}
+
+.Dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.DotOnline {
+  background: var(--pf-green, #5cb85c);
+  box-shadow: 0 0 3px var(--pf-green, #5cb85c);
+}
+
+.DotOffline {
+  background: var(--pf-red, #d9534f);
+  box-shadow: 0 0 3px var(--pf-red, #d9534f);
+}
+
+.Label {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.Players {
+  color: var(--pf-gray-lightest, #eaeaea);
+}
+
+.Offline {
+  color: var(--pf-red, #d9534f);
+  font-weight: 600;
+}

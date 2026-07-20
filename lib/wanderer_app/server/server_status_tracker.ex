@@ -5,6 +5,7 @@ defmodule WandererApp.Server.ServerStatusTracker do
   require Logger
 
   @name :server_status_tracker
+  @cache_key "server_status"
 
   defstruct [
     :players,
@@ -87,11 +88,7 @@ defmodule WandererApp.Server.ServerStatusTracker do
           vip: true
         }
 
-        Phoenix.PubSub.broadcast(
-          WandererApp.PubSub,
-          "server_status",
-          {:server_status, downtime_status}
-        )
+        publish_status(downtime_status)
 
         {:noreply,
          %{state | in_forced_downtime: true, downtime_notified: true}
@@ -125,11 +122,7 @@ defmodule WandererApp.Server.ServerStatusTracker do
 
     case result do
       {:status, status} ->
-        Phoenix.PubSub.broadcast(
-          WandererApp.PubSub,
-          "server_status",
-          {:server_status, status}
-        )
+        publish_status(status)
 
         {:noreply, state |> Map.merge(status)}
 
@@ -146,6 +139,19 @@ defmodule WandererApp.Server.ServerStatusTracker do
 
   def handle_info(_action, state),
     do: {:noreply, state}
+
+  # Keeps the latest status readable by the map LiveView "get_server_status"
+  # UI event without any extra ESI call: this tracker is the only writer, UI
+  # consumers only read the cache (see MapCoreEventHandler).
+  defp publish_status(status) do
+    WandererApp.Cache.insert(@cache_key, status)
+
+    Phoenix.PubSub.broadcast(
+      WandererApp.PubSub,
+      "server_status",
+      {:server_status, status}
+    )
+  end
 
   defp get_server_status(retries) do
     case WandererApp.Esi.get_server_status() do

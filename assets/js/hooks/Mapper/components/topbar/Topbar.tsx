@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { ReactNode, useCallback, useMemo } from 'react';
 import { Characters } from '../characters/Characters';
 import { MapTabs } from './MapTabs';
+import { TqStatus } from './TqStatus';
 import classes from './Topbar.module.scss';
 
 interface TopbarProps extends WithChildren {
@@ -41,6 +42,7 @@ const Topbar = ({ children, menu }: TopbarProps) => {
           <div className={classes.HeaderSpacer} aria-hidden="true" />
 
           <div className={classes.HeaderActions}>
+            <TqStatus />
             <div className="flex gap-1 items-center">
               <Characters data={charsToShow} />
             </div>

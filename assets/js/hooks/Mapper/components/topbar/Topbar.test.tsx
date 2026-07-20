@@ -14,6 +14,12 @@ jest.mock('../characters/Characters', () => ({
   Characters: () => null,
 }));
 
+// TqStatus polls the server through outCommand on mount; it has its own test
+// file (TqStatus.test.tsx) and would skew this file's outCommand call counts.
+jest.mock('./TqStatus', () => ({
+  TqStatus: () => null,
+}));
+
 const maps = [
   { name: 'Source Map', slug: 'source-map', scopes: ['wormholes' as const] },
   { name: 'Target Map', slug: 'target-map', scopes: ['hi' as const, 'low' as const] },

@@ -1,0 +1,47 @@
+.content {
+  height: 100%;
+  padding: 6px 8px;
+}
+
+.subtitle,
+.empty,
+.error {
+  color: rgb(168 162 158);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.subtitle {
+  margin-bottom: 4px;
+}
+
+.empty,
+.error {
+  display: flex;
+  height: calc(100% - 22px);
+  align-items: center;
+  justify-content: center;
+}
+
+.error {
+  color: rgb(248 113 113);
+}
+
+.axis {
+  stroke: rgb(120 113 108);
+  stroke-width: 1;
+}
+
+.bar {
+  fill: var(--pf-green, #5cb85c);
+}
+
+.bar:hover {
+  fill: #7ad67a;
+}
+
+.tick,
+.label {
+  fill: rgb(168 162 158);
+  font-size: 9px;
+}

@@ -11,6 +11,7 @@ import {
   WRoutesUser,
   WRoutesBy,
   WSystemKills,
+  WSystemActivity,
 } from '@/hooks/Mapper/components/mapInterface/widgets';
 
 export const CURRENT_WINDOWS_VERSION = 9;
@@ -24,6 +25,7 @@ export enum WidgetsIds {
   routesBy = 'routesBy',
   structures = 'structures',
   kills = 'kills',
+  activity = 'activity',
   comments = 'comments',
   userRoutes = 'userRoutes',
   connectionMass = 'connectionMass',
@@ -95,6 +97,13 @@ export const DEFAULT_WIDGETS: WindowProps[] = [
     content: () => <WSystemKills />,
   },
   {
+    id: WidgetsIds.activity,
+    position: { x: 790, y: 730 },
+    size: { width: 320, height: 200 },
+    zIndex: 0,
+    content: () => <WSystemActivity />,
+  },
+  {
     id: WidgetsIds.comments,
     position: { x: 10, y: 10 },
     size: { width: 250, height: 300 },
@@ -154,6 +163,10 @@ export const WIDGETS_CHECKBOXES_PROPS: WidgetsCheckboxesType = [
   {
     id: WidgetsIds.kills,
     label: 'Kills',
+  },
+  {
+    id: WidgetsIds.activity,
+    label: 'Activity Graph',
   },
   {
     id: WidgetsIds.comments,

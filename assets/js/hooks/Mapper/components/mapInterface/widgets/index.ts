@@ -6,6 +6,7 @@ export * from './SystemSignatures';
 export * from './SystemStructures';
 export * from './WSystemKills';
 export * from './TheraConnections';
+export * from './WSystemActivity';
 export * from './WRoutesUser';
 export * from './WRoutesPublic';
 export * from './WRoutesBy';

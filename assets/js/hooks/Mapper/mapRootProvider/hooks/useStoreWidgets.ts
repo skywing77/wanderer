@@ -48,16 +48,26 @@ export const useStoreWidgets = ({ windowsSettings, windowsSettingsUpdate }: UseS
     windowsSettingsUpdate(({ visible, windows, ...x }) => {
       const isCheckedPrev = visible.includes(widgetId);
       if (!isCheckedPrev) {
-        const maxZIndex = Math.max(...windows.map(w => w.zIndex));
+        const maxZIndex = Math.max(0, ...windows.map(w => w.zIndex));
+        const defaultWindow = DEFAULT_WIDGETS.find(window => window.id === widgetId);
+        const hasStoredWindow = windows.some(window => window.id === widgetId);
+        const addedWindow = defaultWindow
+          ? (Object.fromEntries(
+              Object.entries(defaultWindow).filter(([key]) => key !== 'content'),
+            ) as StoredWindowProps)
+          : null;
+
         return {
           ...x,
-          windows: windows.map(wnd => {
-            if (wnd.id === widgetId) {
-              return { ...wnd, zIndex: maxZIndex + 1 };
-            }
+          windows: windows
+            .map(wnd => {
+              if (wnd.id === widgetId) {
+                return { ...wnd, zIndex: maxZIndex + 1 };
+              }
 
-            return wnd;
-          }),
+              return wnd;
+            })
+            .concat(!hasStoredWindow && addedWindow ? [{ ...addedWindow, zIndex: maxZIndex + 1 }] : []),
           visible: [...visible, widgetId],
         };
       }

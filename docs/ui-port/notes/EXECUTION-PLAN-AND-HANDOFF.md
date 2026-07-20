@@ -8,7 +8,7 @@
 ## 0-B. 현재 상태 — Wave 4 코드 통합, 런타임 BLOCKED (2026-07-20 오케스트레이터 갱신) ★ 최신
 
 **Phase 6 코드 통합 기준 `main` HEAD = `c079c3c3`**. 이 위에 P6-7 검증·인수
-문서 커밋이 추가될 수 있다. origin은 사용자 fork `skywing77/wanderer`이고 upstream에는
+문서 커밋이 추가될 수 있다. origin은 사용자 fork이고 upstream에는
 push하지 않는다.
 
 ### 통합·직접 검토 완료

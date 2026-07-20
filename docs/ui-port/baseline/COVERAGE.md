@@ -24,6 +24,10 @@ selection, zoom, and widget geometry are unchanged; only Theme differs.
 | EOL hover badges | Applied - runtime verified | [Wave 3 audit](../notes/WAVE3-VERIFICATION.md) | P5-7 hourglass-hover elapsed badges fed by `getConnectionInfo`'s `marl_eol_time`; lazy per-edge fetch only while hovering; `eolElapsed` helpers unit-tested. Verified live against a real 1H/EOL connection (hover badge with actual elapsed time; audit §11). |
 | Routes security strip (P4-8) | Applied - runtime verified | [P4-8 note](../notes/P4-8-routes-strip.md) / [audit §9](../notes/WAVE3-VERIFICATION.md) | Pathfinder-only continuous square-segment strip (one security-colored tile per jump), average-security column computed from existing per-hop data, red `Not Found` state. Default keeps dots/3-column grid. 11 new Jest cases; strip/jump-count/avg-sec/Not Found and Default preservation verified live (audit §11). |
 | Signatures / Kills refinements (P4-9) | Applied - runtime verified | [P4-9 note](../notes/P4-9-signatures-kills.md) / [audit §9](../notes/WAVE3-VERIFICATION.md) | Pathfinder-only scan-progress gauge, `Show [All]` quick filter, `Leads to` column, Updated-column freshness color, Kills full-width green empty bar. No event-contract change; probe-strength percentage excluded (no data source). 19 new Jest cases; gauge/filter/leads-to/kills-bar and Default preservation verified live (audit §11). |
+| Connection Mass widget (P6-1) | Applied - runtime blocked | [P6-7 verification](../notes/P6-7-phase6-verification.md) | Existing passage and connection-info contracts are reused for a hidden-by-default Pathfinder panel. Mass calculation and migration tests pass, but real passage updates, manual correction, dock/floating, and Default regression still require an authenticated map. |
+| Thera Connections widget (P6-2..P6-4) | Applied - runtime blocked | [P6-7 verification](../notes/P6-7-phase6-verification.md) | Reads the existing Thera cache through the additive event contract, validates `ADD_SYSTEM` for the CTA, and guards stale polling responses. Parser/hook/component tests pass; EVE-Scout data, refresh, centering, and permission denial remain blocked by missing authenticated runtime data/accounts. |
+| System Activity graph (P6-5/P6-6) | Applied - runtime blocked | [P6-5 research](../notes/P6-5-activity-research.md) / [P6-7 verification](../notes/P6-7-phase6-verification.md) | Hidden-by-default dependency-free SVG panel over lazy CCP public one-hour jumps/kills snapshots. Node-local one-hour cache, strict payload validation, event tests, and graph helpers pass; highsec/nullsec live data, system switching, F5, and map switching remain blocked. |
+| Pathfinder header TQ status (P6-8) | Applied - runtime blocked | [P6-7 verification](../notes/P6-7-phase6-verification.md) | Pathfinder-only `TQ` indicator reads the existing server-status tracker cache and adds no ESI request. Backend and component tests pass; authenticated-header online/offline/player rendering and Default absence remain blocked. |
 
 Phase 1 extended the earlier map-surface treatment to the application
 background, widget frames, and PrimeReact dialog controls. Phase 2 (P2-2..P2-6)
@@ -41,3 +45,14 @@ executed on 2026-07-16 in a logged-in session — every exercisable item is
 runtime-verified (see [WAVE3-VERIFICATION.md](../notes/WAVE3-VERIFICATION.md)
 §10/§11). Remaining narrow gaps (restricted-permission account, nullsec
 scope-change confirm, hardware-keyboard ESC sweep) are listed in §11.4.
+
+Wave 4 code is integrated through `c079c3c3`: P6-4/P6-5/P6-6/P6-8 plus the
+P6-9 feasibility note. Frontend comparison gates remain at tsc 93 and eslint
+269 with no new findings; Vite, 125 Jest tests, the normal Elixir compile, and
+21 focused ExUnit tests pass. The complete Phase 6 runtime checklist is not
+closed: the selected browser had no EVE SSO session and landed on `/welcome`.
+Mass, Thera, Activity, TQ, both window modes, Default, persistence, map switch,
+restricted permission, and second-session checks remain explicitly BLOCKED in
+[P6-7-phase6-verification.md](../notes/P6-7-phase6-verification.md). P6-9
+research found that the full reference breadcrumb lacks an authoritative
+frontend read source and was intentionally not implemented.

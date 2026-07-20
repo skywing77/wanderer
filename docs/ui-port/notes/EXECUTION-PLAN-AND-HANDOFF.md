@@ -5,25 +5,25 @@
 > 두 문서가 충돌하면 이 문서의 현재 상태와 확정 결정이 우선한다.
 > 상태 용어를 엄격히 구분한다: **검증 완료**는 구현과 요구 검증이 끝난 상태, **병합**은 코드가 HEAD에 있으나 수용검증이 남은 상태, **부분 검증**은 명시된 수동·실데이터 항목이 남은 상태다.
 
-## 0-B. 현재 상태 — Wave 4 코드 통합, 런타임 BLOCKED (2026-07-20 오케스트레이터 갱신) ★ 최신
+## 0-B. 현재 상태 — Wave 4 런타임 부분 PASS, 잔여 BLOCKED (2026-07-20 오케스트레이터 갱신) ★ 최신
 
-**Phase 6 코드 통합 기준 `main` HEAD = `c079c3c3`**. 이 위에 P6-7 검증·인수
-문서 커밋이 추가될 수 있다. origin은 사용자 fork이고 upstream에는
-push하지 않는다.
+**Phase 6 코드 통합 경계 = `c079c3c3`**이며 이후 `92f64cb3`까지는 검증·인수 문서
+커밋만 추가됐다. 현재 HEAD는 `git log`로 확인한다. origin은 사용자 fork이고
+upstream에는 push하지 않는다.
 
 ### 통합·직접 검토 완료
 
 | 태스크 | main 커밋 | 판정 |
 |---|---|---|
-| P6-1 Connection Mass | `0890c52c` (기존 병합) | merged + unit pass, runtime BLOCKED |
+| P6-1 Connection Mass | `0890c52c` (기존 병합) | merged + unit pass, runtime partial pass |
 | P6-2 Thera 조사 | `16e5972b` (기존 병합) | 조사 완료 |
-| P6-3 Thera 이벤트 | `58154221` (기존 병합) | merged + V3 pass, runtime BLOCKED |
-| P6-8 헤더 TQ 상태 | `319c8166` | merged + static/unit pass, runtime BLOCKED |
-| P6-4 Thera 위젯 | `40ea8814` | merged + static/unit pass, runtime BLOCKED |
-| P6-5 활동 데이터 | `4b2c58e3` | merged + V3 tests pass, runtime BLOCKED |
-| P6-6 활동 그래프 | `d8de6b5b` | merged + static/unit pass, runtime BLOCKED |
+| P6-3 Thera 이벤트 | `58154221` (기존 병합) | merged + V3 pass, runtime partial pass |
+| P6-8 헤더 TQ 상태 | `319c8166` | merged + static/unit pass, online runtime pass; offline BLOCKED |
+| P6-4 Thera 위젯 | `40ea8814` | merged + static/unit pass, runtime partial pass |
+| P6-5 활동 데이터 | `4b2c58e3` | merged + V3 tests pass, runtime pass on highsec/nullsec/zero state |
+| P6-6 활동 그래프 | `d8de6b5b` | merged + static/unit pass, runtime partial pass |
 | P6-9 breadcrumb 조사 | `c079c3c3` | 조사 완료, full faithful 구현 불가 판정·미구현 |
-| P6-7 Phase 6 게이트 | `P6-7-phase6-verification.md` | static/unit 부분 PASS, runtime BLOCKED |
+| P6-7 Phase 6 게이트 | `P6-7-phase6-verification.md` | static/unit PASS, runtime partial pass; 잔여 BLOCKED 명시 |
 
 원 WIP `114dca2c`/`38babbf8`/`3deac90c`는 각 기존 worktree에서 이어받아
 마감했다. 이제 canonical 결과는 위 `main` 커밋들이며 재구현하지 않는다. 기존 worktree는
@@ -52,24 +52,35 @@ push하지 않는다.
 
 세부 명령과 판정은 `docs/ui-port/notes/P6-7-phase6-verification.md`를 따른다.
 
-### 런타임 BLOCKED — Wave 4 미종료
+### 런타임 부분 PASS — 잔여 BLOCKED로 Wave 4 미종료
 
-통합 서버 endpoint는 정상 기동했고 시작 로그 `[error]`는 0건이었다. 그러나 선택된 인앱
-브라우저에 EVE SSO 세션이 없어 `/welcome`으로 이동했고 맵 React mount가 없었다. 따라서
-아래 항목은 PASS로 추정하지 않았다.
+사용자가 EVE SSO 로그인을 완료한 뒤 인증된 인앱 브라우저에서 실제 UI와 공개 데이터를
+검증했다. 검증용 공개 태양계 3개와 테스트 웜홀 연결 1개를 현재 맵에 추가했고 삭제하지
+않았다. 이름·ID·캐릭터·계정 정보와 스크린샷은 기록하지 않았다.
 
-- Connection Mass 실 passage/수동 보정/empty state
-- Thera EVE-Scout 실데이터/5분 갱신/센터링/허용·거부 권한
-- Activity highsec+nullsec 실데이터/시스템 전환/0건 상태
-- Pathfinder header TQ online/offline/players
-- 신규 위젯 3종 on/off, dock/floating, Default 회귀, F5, 맵 전환
-- 로그인 후 브라우저 console·서버 상호작용 로그 0 error
+런타임 PASS 또는 부분 PASS:
+
+- Connection Mass의 미선택/선택 상태, 질량 필드, passage 없음 상태
+- Thera 실데이터 27~28행, 허용 CTA, 수동 refresh, existing-system center
+- Activity의 미선택/0건 상태, highsec/nullsec 시스템 전환과 4-bar SVG
+- TQ online/players/녹색 상태점 및 Default 부재
+- 신규 위젯 3종 on/off, dock/floating 왕복, Default round-trip
+- floating과 dock 각각의 F5 후 theme/mode/visibility 및 맵 노드·연결 복원
+- 최종 브라우저 console error 0, 전체 상호작용 뒤 서버 `[error]`/`[critical]` 0
+
+잔여 BLOCKED:
+
+- 실제 passage 실시간 추가와 passage 질량 수동 보정
+- Thera 정확한 5분 자동 재호출 시각 및 제한 권한 `ADD_SYSTEM` 거부
+- 실 TQ offline 상태
+- 현재 한 개뿐인 map tab 사이의 맵 전환
 - 제한 권한 계정 및 두 번째 로그인 세션
 
-사용자 지원: 선택된 로컬 브라우저에서 유효한 초대 흐름으로 EVE SSO 로그인하고,
-필요 실데이터가 있는 테스트 맵·제한 권한 계정·두 번째 세션을 제공해야 한다. 토큰,
-캐릭터명, 초상화, 계정 식별값은 채팅·문서·스크린샷에 남기지 않는다. 이 검증이 끝나기
-전에는 Wave 5(Phase 7)를 시작하지 않는다.
+사용자 지원: passage가 있는 테스트 연결, 제한 권한 계정, 두 번째 로그인 세션, 접근 가능한
+두 번째 맵이 필요하다. 정확한 Thera 5분 주기와 TQ offline까지 실상태로 요구한다면 이를
+관측할 시간/환경도 필요하다. 값을 조작해 PASS 처리하지 않는다. 토큰, 캐릭터명, 초상화,
+계정 식별값은 채팅·문서·스크린샷에 남기지 않는다. 잔여 검증이 끝나기 전에는 Wave 5
+(Phase 7)를 시작하지 않는다.
 
 **R2 근본원인 정정 (이력):** 헤더 Menu 클릭을 가로챈 `i.pi.pi-chevron-down`은 LiveView 컨트롤이 아니라 **P5-6 MapOverlayStrip의 collapse caret**이었다. `.OverlayStrip`이 `top:6px right:6px z-index:6`으로 뷰포트 우상단(헤더 Search/Menu 자리)에 앵커됐던 것. 수정은 `top: 78px`(헤더 40 + 탭 32 + 여백 6) 1줄. Default 불변(strip은 pathfinder 전용).
 
@@ -79,7 +90,7 @@ push하지 않는다.
 - **repo의 `.ex` 파일은 CRLF로 커밋돼 있다** (bec26e40 이전부터). 따라서 `mix format --check-formatted`는 Windows 체크아웃에서 파일 전체가 재출력되며 실패한다 — 이번 wave의 회귀가 아니다. 포맷 판정은 워커 worktree(LF)에서 하거나 실패를 이 사유로 기록한다.
 - clean 격리 `mix compile --warnings-as-errors`는 Phase 6 diff 밖의 기존 경고 5건 때문에 실패한다. 일반 compile은 성공하고 Phase 6 대상 ExUnit 21건은 통과했다. 해당 경고를 Wave 4 회귀로 기록하거나 범위 밖에서 수정하지 않는다.
 - Docker Desktop이 세션 중 여러 번 죽었다. 게이트/앱 실행 전 `docker info`로 엔진 확인 → 필요시 `Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"` 후 `docker compose up -d`.
-- 2026-07-20 현재 선택된 인앱 브라우저의 EVE SSO 세션이 없다. 런타임 검증 재개 전 사용자에게 로그인을 요청한다.
+- 2026-07-20 사용자 로그인 뒤 인앱 브라우저 런타임을 검증했다. Docker Desktop과 SSO 세션이 반복해서 죽을 수 있으므로 잔여 검증 재개 전 로그인과 엔진부터 다시 확인한다.
 
 ## 0-A. Wave 3C 통합 후 상태 (2026-07-16, 이력)
 
@@ -126,7 +137,7 @@ push하지 않는다.
 | P5-6 | 코드·정적 게이트 병합, 라이브 미검증 | 오버레이 스트립. 토글·접기 영속성과 Default 회귀 검증 필요 |
 | P5-7 | 코드·단위테스트 병합, 라이브 미검증 | EOL 배지. 실 EOL 데이터와 Default 회귀 검증 필요 |
 | P5-8 | 조사 완료·기능 미구현 | faithful occupant는 별도 데이터/이벤트가 필요하다는 결론. `P5-8-occupant-research.md` 참조 |
-| Phase 6 | **코드 통합·정적/단위 부분 PASS, 런타임 BLOCKED** (§0-B) | P6-1~P6-6/P6-8 코드가 main에 통합됐고 P6-9 조사가 완료됐다. tsc/eslint baseline 신규 0, Vite·Jest 125·관련 ExUnit 21 통과. P6-7 실브라우저는 EVE SSO 부재로 BLOCKED — `P6-7-phase6-verification.md` 참조 |
+| Phase 6 | **코드 통합·정적/단위 PASS, 런타임 부분 PASS·잔여 BLOCKED** (§0-B) | P6-1~P6-6/P6-8 코드와 P6-9 조사가 통합됐다. tsc/eslint baseline 신규 0, Vite·Jest 125·관련 ExUnit 21 통과. 로그인 뒤 Mass/Thera/Activity/TQ, toggle, dock/floating, Default, F5, 오류 0의 실행 가능한 경로를 검증했고 passage·정확한 5분 polling·offline TQ·맵 전환·제한 권한·두 번째 세션은 BLOCKED — `P6-7-phase6-verification.md` 참조 |
 | Phase 7/최종 인수 | **미착수** | `docs/ui-port/FINAL.md` 없음, 최종 체크리스트 0/11 |
 
 ### Wave 2 커밋

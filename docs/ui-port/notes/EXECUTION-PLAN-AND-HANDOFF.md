@@ -5,10 +5,11 @@
 > 두 문서가 충돌하면 이 문서의 현재 상태와 확정 결정이 우선한다.
 > 상태 용어를 엄격히 구분한다: **검증 완료**는 구현과 요구 검증이 끝난 상태, **병합**은 코드가 HEAD에 있으나 수용검증이 남은 상태, **부분 검증**은 명시된 수동·실데이터 항목이 남은 상태다.
 
-## 0-B. 현재 상태 — Wave 5 P7-1 부분 검증 완료, Wave 4 잔여 BLOCKED deferred (2026-07-20 오케스트레이터 갱신) ★ 최신
+## 0-B. 현재 상태 — Wave 5 P7-2 정적/단위 PASS·런타임 pending, 잔여 BLOCKED deferred (2026-07-20 오케스트레이터 갱신) ★ 최신
 
-**Phase 6 코드 통합 경계 = `c079c3c3`**이고 **P7-1 구현 경계 = `e393d860`**이다.
-현재 HEAD는 `git log`로 확인한다. origin은 사용자 fork이고 upstream에는 push하지 않는다.
+**Phase 6 코드 통합 경계 = `c079c3c3`**, **P7-1 구현 경계 = `e393d860`**,
+**P7-2 구현 경계 = `071333c1`**이다. 현재 HEAD는 `git log`로 확인한다. origin은 사용자
+fork이고 upstream에는 push하지 않는다.
 
 ### 통합·직접 검토 완료
 
@@ -93,7 +94,12 @@
 - **P7-1c 인증 브라우저: 부분 PASS.** 검색·도움말·시스템 추가 진입·Default 비활성·F5
   복원은 통과. 실제 삭제, 복수 map tab, fullscreen API, 엄격한 F5 console-zero는 BLOCKED.
   세부 판정은 `docs/ui-port/notes/P7-1-phase7-shortcuts-verification.md`를 따른다.
-- 다음 단위: **P7-2 toast 조사와 최소 구현 경계 확정.**
+- **P7-2 조사·구현·정적/단위 게이트: PASS** (`071333c1`). 공용 Provider만
+  Pathfinder-scoped dark card와 success/error/info/warn 좌측 색 border로 스킨했다.
+  tsc 93 / eslint 269로 신규 0, Vite 성공, Jest 27 suites / 147 tests 전부 통과.
+- **P7-2 runtime: PENDING.** 성공 toast와 Default round-trip은 다음 인증 브라우저 단위.
+  제품 info 발신 경로와 제한 권한 오류 세션은 BLOCKED — `P7-2-toast-verification.md` 참조.
+- P7-2 runtime 판정 전에는 P7-3를 시작하지 않는다.
 - Wave 4 deferred 항목은 P7-5 `FINAL.md`의 알려진 한계/수동 확인 목록에 그대로 이관한다.
 
 **R2 근본원인 정정 (이력):** 헤더 Menu 클릭을 가로챈 `i.pi.pi-chevron-down`은 LiveView 컨트롤이 아니라 **P5-6 MapOverlayStrip의 collapse caret**이었다. `.OverlayStrip`이 `top:6px right:6px z-index:6`으로 뷰포트 우상단(헤더 Search/Menu 자리)에 앵커됐던 것. 수정은 `top: 78px`(헤더 40 + 탭 32 + 여백 6) 1줄. Default 불변(strip은 pathfinder 전용).
@@ -152,7 +158,7 @@
 | P5-7 | 코드·단위테스트 병합, 라이브 미검증 | EOL 배지. 실 EOL 데이터와 Default 회귀 검증 필요 |
 | P5-8 | 조사 완료·기능 미구현 | faithful occupant는 별도 데이터/이벤트가 필요하다는 결론. `P5-8-occupant-research.md` 참조 |
 | Phase 6 | **코드 통합·정적/단위 PASS, 런타임 부분 PASS·잔여 BLOCKED** (§0-B) | P6-1~P6-6/P6-8 코드와 P6-9 조사가 통합됐다. tsc/eslint baseline 신규 0, Vite·Jest 125·관련 ExUnit 21 통과. 로그인 뒤 Mass/Thera/Activity/TQ, toggle, dock/floating, Default, F5, 오류 0의 실행 가능한 경로를 검증했고 passage·정확한 5분 polling·offline TQ·맵 전환·제한 권한·두 번째 세션은 BLOCKED — `P6-7-phase6-verification.md` 참조 |
-| Phase 7/최종 인수 | **P7-1 병합·정적/단위 PASS, 런타임 부분 PASS** | `b973522e`/`e393d860`. 검색·도움말·추가 진입·Default·F5 실행 경로 통과; 실제 삭제·복수 맵·fullscreen·엄격한 F5 console-zero는 BLOCKED. 다음은 P7-2. `docs/ui-port/FINAL.md`는 아직 없음 |
+| Phase 7/최종 인수 | **P7-1 런타임 부분 PASS; P7-2 병합·정적/단위 PASS, 런타임 pending** | P7-2 `071333c1`, tsc/eslint 신규 0, Vite·Jest 147 통과. 성공 toast/Default 실브라우저는 다음 단위이며 info/제한 권한 오류는 BLOCKED. P7-3 미착수, `docs/ui-port/FINAL.md` 없음 |
 
 ### Wave 2 커밋
 

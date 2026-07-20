@@ -111,6 +111,7 @@ describe('TopbarMenu', () => {
       'Character Activity',
       'On the map',
       'Wormholes Ref.',
+      'Keyboard Shortcuts',
       'Settings',
       'Highlight Imperial Space',
       'Dock menu',
@@ -123,15 +124,22 @@ describe('TopbarMenu', () => {
 
     openMenu();
 
-    expect(menuLabels()).toEqual(['Settings', 'Highlight Imperial Space', 'Dock menu']);
+    expect(menuLabels()).toEqual(['Keyboard Shortcuts', 'Settings', 'Highlight Imperial Space', 'Dock menu']);
   });
 
   it('routes the dialog items through the handlers owned by MapRootContent', () => {
     setMapperState({ canTrack: true });
     const onShowMapSettings = jest.fn();
     const onShowTrackingDialog = jest.fn();
+    const onShowKeyboardShortcuts = jest.fn();
     act(() =>
-      root.render(<TopbarMenu onShowMapSettings={onShowMapSettings} onShowTrackingDialog={onShowTrackingDialog} />),
+      root.render(
+        <TopbarMenu
+          onShowMapSettings={onShowMapSettings}
+          onShowTrackingDialog={onShowTrackingDialog}
+          onShowKeyboardShortcuts={onShowKeyboardShortcuts}
+        />,
+      ),
     );
 
     openMenu();
@@ -141,6 +149,10 @@ describe('TopbarMenu', () => {
     openMenu();
     clickItem('Tracking');
     expect(onShowTrackingDialog).toHaveBeenCalledTimes(1);
+
+    openMenu();
+    clickItem('Keyboard Shortcuts');
+    expect(onShowKeyboardShortcuts).toHaveBeenCalledTimes(1);
   });
 
   it('sends the character activity command through the outgoing bridge', () => {

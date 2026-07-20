@@ -16,6 +16,7 @@ import { useSystemStructures } from './hooks/useSystemStructures';
 import { processSnippetText, StructureItem } from './helpers';
 import { SystemStructuresOwnersDialog } from './SystemStructuresOwnersDialog/SystemStructuresOwnersDialog';
 import clsx from 'clsx';
+import { focusShortcutScope } from '@/hooks/Mapper/hooks/useMapShortcuts';
 
 export const SystemStructures: React.FC = () => {
   const {
@@ -130,7 +131,14 @@ export const SystemStructures: React.FC = () => {
   }
 
   return (
-    <div tabIndex={0} onPaste={handlePaste} className="h-full flex flex-col" style={{ outline: 'none' }}>
+    <div
+      data-structure-shortcut-scope
+      tabIndex={0}
+      onPaste={handlePaste}
+      onPointerDownCapture={event => focusShortcutScope(event.target, event.currentTarget)}
+      className="h-full flex flex-col"
+      style={{ outline: 'none' }}
+    >
       <Widget label={renderWidgetLabel()}>
         {isNotSelectedSystem ? (
           <div className="w-full h-full flex justify-center items-center select-none text-center text-stone-400/80 text-sm">

@@ -1,8 +1,9 @@
 .MapRoot {
   width: 100%;
   height: 100%;
+  outline: none;
 
-  background-color: var(--rf-bg-color, #0C0A09);
+  background-color: var(--rf-bg-color, #0c0a09);
 
   &.BackgroundAlternateColor {
     background-color: var(--rf-soft-bg-color, #171717);

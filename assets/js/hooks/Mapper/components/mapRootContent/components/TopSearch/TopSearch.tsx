@@ -1,6 +1,6 @@
 import classes from './TopSearch.module.scss';
 import { Sidebar } from 'primereact/sidebar';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { VirtualScroller, VirtualScrollerTemplateOptions } from 'primereact/virtualscroller';
 import clsx from 'clsx';
@@ -196,9 +196,10 @@ const useItemTemplate = () => {
 export interface TopSearchSidebarProps {
   show: boolean;
   onHide: () => void;
+  focusRequestKey?: number;
 }
 
-export const TopSearchSidebar = ({ show, onHide }: TopSearchSidebarProps) => {
+export const TopSearchSidebar = ({ show, onHide, focusRequestKey }: TopSearchSidebarProps) => {
   const [searchVal, setSearchVal] = useState('');
 
   // eslint-disable-next-line
@@ -220,6 +221,12 @@ export const TopSearchSidebar = ({ show, onHide }: TopSearchSidebarProps) => {
   const onShow = useCallback(() => {
     inputRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (show && focusRequestKey != null) {
+      inputRef.current?.focus();
+    }
+  }, [focusRequestKey, show]);
 
   const filtered = useMemo(() => {
     let out = systemsCompiled;
@@ -323,25 +330,39 @@ export const TopSearchSidebar = ({ show, onHide }: TopSearchSidebarProps) => {
 
 interface TopSearchProps {
   customBtn?: (open: () => void) => React.ReactNode;
+  visible?: boolean;
+  onVisibleChange?: (visible: boolean) => void;
+  focusRequestKey?: number;
 }
 
-export const TopSearch = ({ customBtn }: TopSearchProps) => {
-  const [openAddSystem, setOpenAddSystem] = useState<boolean>(false);
+export const TopSearch = ({ customBtn, visible, onVisibleChange, focusRequestKey }: TopSearchProps) => {
+  const [internalVisible, setInternalVisible] = useState(false);
+  const show = visible ?? internalVisible;
+
+  const setVisible = useCallback(
+    (nextVisible: boolean) => {
+      if (visible == null) {
+        setInternalVisible(nextVisible);
+      }
+      onVisibleChange?.(nextVisible);
+    },
+    [onVisibleChange, visible],
+  );
 
   return (
     <>
-      {customBtn != null && customBtn(() => setOpenAddSystem(true))}
+      {customBtn != null && customBtn(() => setVisible(true))}
       {customBtn == null && (
         <button
           className="btn bg-transparent text-gray-400 hover:text-white border-transparent hover:bg-transparent px-2 relative left-1"
           type="button"
-          onClick={() => setOpenAddSystem(true)}
+          onClick={() => setVisible(true)}
         >
           <i className="pi pi-search text-lg"></i>
         </button>
       )}
 
-      <TopSearchSidebar show={openAddSystem} onHide={() => setOpenAddSystem(false)} />
+      <TopSearchSidebar show={show} onHide={() => setVisible(false)} focusRequestKey={focusRequestKey} />
     </>
   );
 };

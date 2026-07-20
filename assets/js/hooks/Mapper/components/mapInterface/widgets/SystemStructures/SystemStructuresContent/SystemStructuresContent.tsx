@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { DataTable, DataTableRowClickEvent } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { PrimeIcons } from 'primereact/api';
@@ -6,7 +6,7 @@ import clsx from 'clsx';
 
 import { SystemStructuresDialog } from '../SystemStructuresDialog/SystemStructuresDialog';
 import { StructureItem } from '../helpers/structureTypes';
-import { useHotkey } from '@/hooks/Mapper/hooks';
+import { isEditableShortcutTarget } from '@/hooks/Mapper/hooks/useMapShortcuts';
 import classes from './SystemStructuresContent.module.scss';
 import { renderOwnerCell, renderStatusCell, renderTypeCell, renderTimerCell } from '../renders/cellRenders';
 
@@ -33,7 +33,15 @@ export const SystemStructuresContent: React.FC<SystemStructuresContentProps> = (
   // Press Delete => remove selected row
   const handleDeleteSelected = useCallback(
     (e: KeyboardEvent) => {
-      if (!selectedRow) return;
+      if (
+        !selectedRow ||
+        isEditableShortcutTarget(e.target) ||
+        !(e.target instanceof Element) ||
+        e.target.closest('[data-structure-shortcut-scope]') == null
+      ) {
+        return;
+      }
+
       e.preventDefault();
       e.stopPropagation();
 
@@ -44,7 +52,18 @@ export const SystemStructuresContent: React.FC<SystemStructuresContentProps> = (
     [selectedRow, structures, onUpdateStructures],
   );
 
-  useHotkey(false, ['Delete', 'Backspace'], handleDeleteSelected);
+  useEffect(() => {
+    const handleDeleteKey = (event: KeyboardEvent) => {
+      if (!['Delete', 'Backspace'].includes(event.key) || event.defaultPrevented || event.repeat || event.isComposing) {
+        return;
+      }
+
+      handleDeleteSelected(event);
+    };
+
+    window.addEventListener('keydown', handleDeleteKey);
+    return () => window.removeEventListener('keydown', handleDeleteKey);
+  }, [handleDeleteSelected]);
 
   const visibleStructures = useMemo(() => {
     return structures;

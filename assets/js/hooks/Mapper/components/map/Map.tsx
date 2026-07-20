@@ -37,6 +37,7 @@ import { useBackgroundVars } from './hooks/useBackgroundVars';
 import { MapViewport, OnMapAddSystemCallback, OnMapSelectionChange } from './map.types';
 import type { Viewport } from '@reactflow/core/dist/esm/types';
 import { usePrevious } from 'primereact/hooks';
+import { focusShortcutScope } from '@/hooks/Mapper/hooks/useMapShortcuts';
 
 const initialNodes: Node<SolarSystemRawType>[] = [];
 const initialEdges: Edge<SolarSystemConnection>[] = [];
@@ -209,7 +210,9 @@ const MapComp = ({
     <>
       <div
         data-window-id={MAP_ROOT_ID}
+        tabIndex={-1}
         className={clsx(classes.MapRoot, { [classes.BackgroundAlternateColor]: isSoftBackground })}
+        onPointerDownCapture={event => focusShortcutScope(event.target, event.currentTarget)}
       >
         <ReactFlow
           nodes={nodes}

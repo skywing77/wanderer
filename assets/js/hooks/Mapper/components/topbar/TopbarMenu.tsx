@@ -12,6 +12,7 @@ export interface TopbarMenuProps {
   onShowMapSettings?: () => void;
   onShowTrackingDialog?: () => void;
   onShowWormholesReference?: () => void;
+  onShowKeyboardShortcuts?: () => void;
 }
 
 // Pathfinder-theme header menu. Hosts every action that lives in RightBar or
@@ -22,6 +23,7 @@ export const TopbarMenu = ({
   onShowMapSettings,
   onShowTrackingDialog,
   onShowWormholesReference,
+  onShowKeyboardShortcuts,
 }: TopbarMenuProps) => {
   const {
     outCommand,
@@ -68,6 +70,12 @@ export const TopbarMenu = ({
         },
         { separator: true, visible: true },
         {
+          label: 'Keyboard Shortcuts',
+          icon: 'pi pi-question-circle',
+          command: onShowKeyboardShortcuts,
+          visible: true,
+        },
+        {
           label: 'Settings',
           icon: 'pi pi-cog',
           command: onShowMapSettings,
@@ -101,6 +109,7 @@ export const TopbarMenu = ({
     interfaceSettings.isShowKSpace,
     onShowMapSettings,
     onShowOnTheMap,
+    onShowKeyboardShortcuts,
     onShowTrackingDialog,
     onShowWormholesReference,
     setInterfaceSettings,

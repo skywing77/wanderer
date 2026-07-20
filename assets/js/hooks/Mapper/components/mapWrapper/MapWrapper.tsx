@@ -12,7 +12,7 @@ import { MapRootData, useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { CommandSelectSystems, OutCommand, OutCommandHandler, SolarSystemConnection } from '@/hooks/Mapper/types';
 import { Commands } from '@/hooks/Mapper/types/mapHandlers.ts';
 import isEqual from 'lodash.isequal';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Node, useReactFlow, Viewport, XYPosition } from 'reactflow';
 import { ContextMenuSystemMultiple, useContextMenuSystemMultipleHandlers } from '../contexts/ContextMenuSystemMultiple';
 
@@ -30,12 +30,17 @@ import { MINIMAP_PLACEMENT_MAP } from '@/hooks/Mapper/constants.ts';
 import { MiniMapPlacement } from '@/hooks/Mapper/mapRootProvider/types.ts';
 import { PingType } from '@/hooks/Mapper/types/ping.ts';
 import type { PanelPosition } from '@reactflow/core';
-import { useHotkey } from '../../hooks/useHotkey';
+import { isEditableShortcutTarget } from '../../hooks/useMapShortcuts';
 import { MINI_MAP_PLACEMENT_OFFSETS } from './constants.ts';
+
+export interface MapWrapperHandle {
+  openAddSystem: () => boolean;
+  deleteSelected: () => boolean;
+}
 
 // Coordinates map events, dialogs, context menus, and persisted viewport state
 // around the ReactFlow-backed Map instance.
-export const MapWrapper = () => {
+export const MapWrapper = forwardRef<MapWrapperHandle>((_, forwardedRef) => {
   const {
     update,
     outCommand,
@@ -171,16 +176,31 @@ export const MapWrapper = () => {
 
   const handleConnectionDbClick = useCallback((e: SolarSystemConnection) => setSelectedConnection(e), []);
 
-  const handleDeleteSelected = useCallback(() => {
+  const handleDeleteSelected = useCallback((): boolean => {
     const restDel = getNodes()
       .filter(x => x.selected && !x.data.locked)
       .filter(x => !pings.some(p => x.data.id === p.solar_system_id))
       .map(x => x.data.id);
 
-    if (restDel.length > 0) {
-      ref.current.deleteSystems(restDel);
+    if (restDel.length === 0) {
+      return false;
     }
+
+    ref.current.deleteSystems(restDel);
+    return true;
   }, [getNodes, pings]);
+
+  useImperativeHandle(
+    forwardedRef,
+    () => ({
+      openAddSystem: () => {
+        setOpenAddSystem({ x: 0, y: 0 });
+        return true;
+      },
+      deleteSelected: handleDeleteSelected,
+    }),
+    [handleDeleteSelected],
+  );
 
   const onAddSystem: OnMapAddSystemCallback = useCallback(({ coordinates }) => {
     setOpenAddSystem(coordinates);
@@ -228,17 +248,32 @@ export const MapWrapper = () => {
     systemContextProps.systemId && setOpenCustomLabel(systemContextProps.systemId);
   }, []);
 
-  useHotkey(false, ['Delete'], (event: KeyboardEvent) => {
-    const targetWindow = (event.target as HTMLHtmlElement)?.closest(`[data-window-id="${MAP_ROOT_ID}"]`);
+  useEffect(() => {
+    const handleDeleteKey = (event: KeyboardEvent) => {
+      if (
+        event.key !== 'Delete' ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        isEditableShortcutTarget(event.target)
+      ) {
+        return;
+      }
 
-    if (!targetWindow) {
-      return;
-    }
+      const targetWindow =
+        event.target instanceof Element ? event.target.closest(`[data-window-id="${MAP_ROOT_ID}"]`) : null;
 
-    event.preventDefault();
-    event.stopPropagation();
-    handleDeleteSelected();
-  });
+      if (targetWindow == null || !handleDeleteSelected()) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    window.addEventListener('keydown', handleDeleteKey);
+    return () => window.removeEventListener('keydown', handleDeleteKey);
+  }, [handleDeleteSelected]);
 
   useEffect(() => {
     const { systemSignatures, systems } = ref.current;
@@ -330,4 +365,6 @@ export const MapWrapper = () => {
       <ContextMenuSystemMultiple {...systemMultipleCtxProps} />
     </>
   );
-};
+});
+
+MapWrapper.displayName = 'MapWrapper';

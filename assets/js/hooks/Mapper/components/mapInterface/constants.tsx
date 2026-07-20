@@ -6,6 +6,7 @@ import {
   SystemInfo,
   SystemSignatures,
   SystemStructures,
+  TheraConnections,
   WRoutesPublic,
   WRoutesUser,
   WRoutesBy,
@@ -26,6 +27,7 @@ export enum WidgetsIds {
   comments = 'comments',
   userRoutes = 'userRoutes',
   connectionMass = 'connectionMass',
+  thera = 'thera',
 }
 
 export const STORED_VISIBLE_WIDGETS_DEFAULT = [
@@ -106,6 +108,13 @@ export const DEFAULT_WIDGETS: WindowProps[] = [
     zIndex: 0,
     content: () => <ConnectionMassWidget />,
   },
+  {
+    id: WidgetsIds.thera,
+    position: { x: 270, y: 220 },
+    size: { width: 370, height: 260 },
+    zIndex: 0,
+    content: () => <TheraConnections />,
+  },
 ];
 
 type WidgetsCheckboxesType = {
@@ -153,5 +162,9 @@ export const WIDGETS_CHECKBOXES_PROPS: WidgetsCheckboxesType = [
   {
     id: WidgetsIds.connectionMass,
     label: 'Connection Mass',
+  },
+  {
+    id: WidgetsIds.thera,
+    label: 'Thera Connections',
   },
 ];

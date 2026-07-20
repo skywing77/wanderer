@@ -28,6 +28,7 @@ import {
   toggleFullscreen,
   useMapShortcuts,
 } from '@/hooks/Mapper/hooks/useMapShortcuts';
+import { useToast } from '@/hooks/Mapper/ToastProvider.tsx';
 
 const isMapShortcutTarget = (target: EventTarget | null) =>
   target instanceof Element && target.closest(`[data-window-id="${MAP_ROOT_ID}"]`) != null;
@@ -47,6 +48,13 @@ export const MapRootContent = () => {
   const themeRootRef = useRef<HTMLDivElement>(null);
   const mapWrapperRef = useRef<MapWrapperHandle>(null);
   const { setAppendTo } = useContext(PrimeReactContext);
+  const { setPathfinderTheme } = useToast();
+
+  useLayoutEffect(() => {
+    setPathfinderTheme(isPathfinderTheme);
+
+    return () => setPathfinderTheme(false);
+  }, [isPathfinderTheme, setPathfinderTheme]);
 
   useLayoutEffect(() => {
     // Default keeps PrimeReact's document.body portal.

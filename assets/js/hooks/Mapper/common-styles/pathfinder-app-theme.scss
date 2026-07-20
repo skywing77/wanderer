@@ -256,6 +256,82 @@
   }
 }
 
+// The shared ToastProvider is mounted beside (not inside) MapRootContent's
+// theme root. It receives these two classes only while Pathfinder is active so
+// Default keeps its existing PrimeReact toast skin.
+.pathfinder-theme.pathfinder-toast.p-toast {
+  background-color: transparent;
+
+  .p-toast-message {
+    background: var(--pf-gray-darkest);
+    border: 1px solid var(--pf-gray);
+    border-left-width: 4px;
+    border-radius: 2px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 60%);
+    color: var(--pf-gray-lighter);
+  }
+
+  .p-toast-message .p-toast-message-content {
+    padding: 0.75rem 0.875rem;
+  }
+
+  .p-toast-message .p-toast-message-text {
+    margin-left: 0.75rem;
+  }
+
+  .p-toast-message .p-toast-summary {
+    color: var(--pf-gray-lightest);
+    font-weight: 700;
+  }
+
+  .p-toast-message .p-toast-detail {
+    color: var(--pf-gray-lighter);
+    font-size: 0.8125rem;
+    margin-top: 0.25rem;
+  }
+
+  .p-toast-message.p-toast-message-success {
+    border-left-color: var(--pf-green);
+  }
+
+  .p-toast-message.p-toast-message-error {
+    border-left-color: var(--pf-red);
+  }
+
+  .p-toast-message.p-toast-message-info {
+    border-left-color: var(--pf-blue);
+  }
+
+  .p-toast-message.p-toast-message-warn {
+    border-left-color: var(--pf-orange);
+  }
+
+  .p-toast-message.p-toast-message-success .p-toast-message-icon,
+  .p-toast-message.p-toast-message-success .p-toast-icon-close {
+    color: var(--pf-green);
+  }
+
+  .p-toast-message.p-toast-message-error .p-toast-message-icon,
+  .p-toast-message.p-toast-message-error .p-toast-icon-close {
+    color: var(--pf-red);
+  }
+
+  .p-toast-message.p-toast-message-info .p-toast-message-icon,
+  .p-toast-message.p-toast-message-info .p-toast-icon-close {
+    color: var(--pf-blue);
+  }
+
+  .p-toast-message.p-toast-message-warn .p-toast-message-icon,
+  .p-toast-message.p-toast-message-warn .p-toast-icon-close {
+    color: var(--pf-orange);
+  }
+
+  .p-toast-icon-close:hover {
+    background-color: var(--pf-gray-dark);
+    color: var(--pf-white);
+  }
+}
+
 // Body-level portal target for Pathfinder overlays (see MapRootContent). Carries
 // the theme class for scoped skinning, but must never paint or capture pointer
 // events itself; the overlays it hosts position themselves (fixed/absolute).

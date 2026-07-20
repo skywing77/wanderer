@@ -5,6 +5,7 @@ import { PrimeReactContext } from 'primereact/api';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { AvailableThemes } from '@/hooks/Mapper/mapRootProvider/types';
 import { useMapShortcuts } from '@/hooks/Mapper/hooks/useMapShortcuts';
+import { useToast } from '@/hooks/Mapper/ToastProvider.tsx';
 import { MapRootContent } from './MapRootContent';
 
 jest.mock('@/hooks/Mapper/mapRootProvider', () => ({
@@ -24,6 +25,10 @@ jest.mock('@/hooks/Mapper/hooks/useMapShortcuts', () => ({
   getAdjacentMapSlug: jest.fn(),
   toggleFullscreen: jest.fn(),
   useMapShortcuts: jest.fn(),
+}));
+
+jest.mock('@/hooks/Mapper/ToastProvider.tsx', () => ({
+  useToast: jest.fn(),
 }));
 
 jest.mock('@/hooks/Mapper/components/layout/Layout.tsx', () => ({
@@ -91,11 +96,13 @@ const actEnvironment = globalThis as typeof globalThis & {
 
 const mockedUseMapRootState = useMapRootState as jest.MockedFunction<typeof useMapRootState>;
 const mockedUseMapShortcuts = useMapShortcuts as jest.MockedFunction<typeof useMapShortcuts>;
+const mockedUseToast = useToast as jest.MockedFunction<typeof useToast>;
 
 let previousActEnvironment: boolean | undefined;
 let container: HTMLDivElement;
 let root: Root;
 let theme = AvailableThemes.default;
+let setPathfinderTheme: jest.Mock;
 
 beforeAll(() => {
   previousActEnvironment = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
@@ -112,6 +119,12 @@ afterAll(() => {
 
 beforeEach(() => {
   theme = AvailableThemes.default;
+  setPathfinderTheme = jest.fn();
+  mockedUseToast.mockReturnValue({
+    toastRef: { current: null },
+    show: jest.fn(),
+    setPathfinderTheme,
+  });
   mockedUseMapRootState.mockImplementation(
     () =>
       ({
@@ -154,16 +167,19 @@ describe('MapRootContent Pathfinder shortcut boundary', () => {
   it('enables shortcuts and mounts the guide only for Pathfinder', () => {
     renderContent();
     expect(mockedUseMapShortcuts).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false }));
+    expect(setPathfinderTheme).toHaveBeenLastCalledWith(false);
     expect(container.querySelector('[data-testid="keyboard-shortcuts"]')).toBeNull();
 
     theme = AvailableThemes.pathfinder;
     renderContent();
     expect(mockedUseMapShortcuts).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: true }));
+    expect(setPathfinderTheme).toHaveBeenLastCalledWith(true);
     expect(container.querySelector('[data-testid="keyboard-shortcuts"]')).not.toBeNull();
 
     theme = AvailableThemes.default;
     renderContent();
     expect(mockedUseMapShortcuts).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false }));
+    expect(setPathfinderTheme).toHaveBeenLastCalledWith(false);
     expect(container.querySelector('[data-testid="keyboard-shortcuts"]')).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
 
 조사일: 2026-07-20
 
-상태: 조사 완료, 구현 미착수
+상태: 조사·구현 완료, 정적/단위 PASS, 런타임 부분 PASS
 
 기준:
 
@@ -124,3 +124,14 @@ P7-1b는 map root에 명시적 focus boundary를 추가하고 pointer interactio
   도움말 menu/`?` 진입과 목록·키 표기
 - V4: 각 키 실제 조작, signature paste 입력 중 오발동 0, 도움말 menu/`?`, Default에서
   신규 shortcut 비활성, browser console·서버 로그 error 0
+
+## 6. 구현·검증 결과
+
+- 키맵 조사: `b973522e`
+- 구현: `e393d860`
+- 통합 게이트: tsc 93 / eslint 269로 신규 0, Vite 성공, Jest 26 suites / 145 tests 통과
+- 인증 브라우저에서 `/`, `?`, menu 도움말, `Alt+2`, Default 비활성, F5 복원을 확인했다.
+- 실제 시스템 삭제, 복수 map tab 전환, fullscreen API, 엄격한 F5 console-zero는 환경·안전
+  제약으로 BLOCKED이며 PASS로 승격하지 않았다.
+
+세부 증거와 판정은 `P7-1-phase7-shortcuts-verification.md`를 따른다.

@@ -128,6 +128,22 @@ defmodule WandererApp.Esi.ApiClient do
 
   @decorate cacheable(
               cache: Cache,
+              key: "universe-system-jumps",
+              opts: [ttl: @ttl]
+            )
+  def get_universe_system_jumps(opts \\ []),
+    do: do_get("/universe/system_jumps/", opts, @cache_opts)
+
+  @decorate cacheable(
+              cache: Cache,
+              key: "universe-system-kills",
+              opts: [ttl: @ttl]
+            )
+  def get_universe_system_kills(opts \\ []),
+    do: do_get("/universe/system_kills/", opts, @cache_opts)
+
+  @decorate cacheable(
+              cache: Cache,
               key: "alliance-info-#{eve_id}",
               opts: [ttl: @ttl]
             )

@@ -157,6 +157,16 @@ defmodule WandererAppWeb.MapEventHandler do
     "get_systems_kills"
   ]
 
+  # ESI universe/system_jumps + universe/system_kills activity (P6-5/P6-6).
+  # Handled by MapKillsEventHandler like the events above, but routed
+  # separately and without the is_subscription_active? gate below: unlike
+  # get_system_kills/get_systems_kills (wanderer's paid WandererKills
+  # real-time feed), this reads CCP's public, unauthenticated ESI stats and
+  # has no per-map subscription cost.
+  @map_system_activity_ui_events [
+    "get_system_activity"
+  ]
+
   @map_pings_events [
     :load_map_pings,
     :ping_added,
@@ -286,6 +296,10 @@ defmodule WandererAppWeb.MapEventHandler do
         } = socket
       )
       when event in @map_kills_ui_events,
+      do: MapKillsEventHandler.handle_ui_event(event, body, socket)
+
+  def handle_ui_event(event, body, socket)
+      when event in @map_system_activity_ui_events,
       do: MapKillsEventHandler.handle_ui_event(event, body, socket)
 
   def handle_ui_event(event, body, socket),

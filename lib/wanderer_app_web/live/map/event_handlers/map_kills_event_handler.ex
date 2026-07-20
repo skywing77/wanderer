@@ -145,6 +145,21 @@ defmodule WandererAppWeb.MapKillsEventHandler do
     handle_get_systems_kills(sids, sh, payload, socket)
   end
 
+  # Recent ESI universe/system_jumps + universe/system_kills activity for a
+  # single selected system (P6-5 activity graph widget). Distinct from the
+  # get_system_kills/get_systems_kills events above, which read wanderer's own
+  # real-time WandererKills websocket cache (killmail-level, per map). This
+  # event instead reads CCP's hourly aggregate ESI universe stats, cached
+  # globally (whole-universe list, all systems) for >= 1h by
+  # WandererApp.Esi.ApiClient - see docs/ui-port/notes/P6-5-activity-research.md.
+  def handle_ui_event(
+        "get_system_activity",
+        %{"system_id" => sid},
+        socket
+      ) do
+    handle_get_system_activity(sid, socket)
+  end
+
   def handle_ui_event(event, payload, socket) do
     MapCoreEventHandler.handle_ui_event(event, payload, socket)
   end
@@ -213,6 +228,87 @@ defmodule WandererAppWeb.MapKillsEventHandler do
         {:reply, %{"error" => "invalid_input"}, socket}
     end
   end
+
+  defp handle_get_system_activity(sid, socket) do
+    with {:ok, system_id} <- parse_id(sid),
+         {:ok, activity} <- fetch_system_activity(system_id) do
+      Logger.debug(fn ->
+        "[#{__MODULE__}] get_system_activity => system_id=#{system_id}, activity=#{inspect(activity)}"
+      end)
+
+      {:reply, %{"system_id" => system_id, "activity" => activity}, socket}
+    else
+      :error ->
+        Logger.warning("[#{__MODULE__}] Invalid input to get_system_activity: #{inspect(sid)}")
+        {:reply, %{"error" => "invalid_input"}, socket}
+
+      {:error, :unavailable} ->
+        Logger.warning("[#{__MODULE__}] System activity data unavailable")
+        {:reply, %{"error" => "unavailable"}, socket}
+    end
+  end
+
+  # Both ApiClient calls are @decorate cacheable with a fixed global key and
+  # TTL >= 1h, so this only performs a real ESI HTTP request the first time
+  # *any* system's activity is requested after the cache expires - never once
+  # per system, and never as a side effect of loading the map.
+  defp fetch_system_activity(system_id) do
+    with {:ok, jumps_entry} <-
+           find_universe_stat_entry(
+             WandererApp.Esi.ApiClient.get_universe_system_jumps(),
+             system_id,
+             :jumps
+           ),
+         {:ok, kills_entry} <-
+           find_universe_stat_entry(
+             WandererApp.Esi.ApiClient.get_universe_system_kills(),
+             system_id,
+             :kills
+           ) do
+      {:ok,
+       %{
+         "ship_jumps" => Map.get(jumps_entry, "ship_jumps", 0),
+         "ship_kills" => Map.get(kills_entry, "ship_kills", 0),
+         "npc_kills" => Map.get(kills_entry, "npc_kills", 0),
+         "pod_kills" => Map.get(kills_entry, "pod_kills", 0)
+       }}
+    end
+  end
+
+  defp find_universe_stat_entry({:ok, list}, system_id, stat_kind) when is_list(list) do
+    if Enum.all?(list, &valid_universe_stat_entry?(&1, stat_kind)) do
+      # ESI omits systems with zero activity from these lists entirely, so a
+      # target absent from a fully valid list is a legitimate zero.
+      {:ok, Enum.find(list, %{}, &(&1["system_id"] == system_id))}
+    else
+      {:error, :unavailable}
+    end
+  end
+
+  defp find_universe_stat_entry(_error_or_unexpected, _system_id, _stat_kind),
+    do: {:error, :unavailable}
+
+  defp valid_universe_stat_entry?(
+         %{"system_id" => system_id, "ship_jumps" => ship_jumps},
+         :jumps
+       ),
+       do: is_integer(system_id) and is_integer(ship_jumps) and ship_jumps >= 0
+
+  defp valid_universe_stat_entry?(
+         %{
+           "system_id" => system_id,
+           "ship_kills" => ship_kills,
+           "npc_kills" => npc_kills,
+           "pod_kills" => pod_kills
+         },
+         :kills
+       ),
+       do:
+         is_integer(system_id) and is_integer(ship_kills) and ship_kills >= 0 and
+           is_integer(npc_kills) and npc_kills >= 0 and is_integer(pod_kills) and
+           pod_kills >= 0
+
+  defp valid_universe_stat_entry?(_entry, _stat_kind), do: false
 
   defp parse_id(value) when is_binary(value) do
     case Integer.parse(value) do

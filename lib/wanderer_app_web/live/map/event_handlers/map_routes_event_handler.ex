@@ -12,6 +12,15 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
   @default_alpha_routes_limit 1
   @paid_routes_limit 15
 
+  # P6-3: Thera/Turnur are wandering EVE-Scout connections cached by
+  # WandererApp.Server.TheraDataFetcher / TurnurDataFetcher (see
+  # docs/ui-port/notes/P6-2-thera-research.md). Thera is identified by
+  # system_class 12; Turnur has no dedicated class so it is identified by
+  # name, same as WandererApp.RouteBuilderClient.pick_thera_destination/2 /
+  # pick_turnur_destination/2.
+  @thera_system_class 12
+  @turnur_system_name "turnur"
+
   def handle_server_event(
         %{
           event: :routes,
@@ -203,6 +212,19 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
     end)
 
     {:noreply, socket}
+  end
+
+  def handle_ui_event(
+        "get_thera_connections",
+        _event,
+        %{assigns: %{map_loaded?: true}} = socket
+      ) do
+    {:reply,
+     %{
+       connections: get_thera_connections(),
+       thera_solar_system_id: scout_system_id(thera_cache_items()),
+       turnur_solar_system_id: scout_system_id(turnur_cache_items())
+     }, socket}
   end
 
   def handle_ui_event(
@@ -414,6 +436,86 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
 
   def handle_ui_event(event, body, socket),
     do: MapCoreEventHandler.handle_ui_event(event, body, socket)
+
+  # Reads the already-collected Thera/Turnur EVE-Scout cache directly
+  # (WandererApp.Cache, populated by the *DataFetcher GenServers on their own
+  # 1-minute timer - see docs/ui-port/notes/P6-2-thera-research.md). No new
+  # ESI/HTTP call is made here; get_chain_pairs/1 is intentionally not reused
+  # because it strips mass_status/time_status/ship_size_type, which this
+  # read needs.
+  defp get_thera_connections do
+    [
+      thera_cache_items() |> Enum.map(&map_scout_connection/1),
+      turnur_cache_items() |> Enum.map(&map_scout_connection/1)
+    ]
+    |> List.flatten()
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp thera_cache_items, do: WandererApp.Cache.get(:thera_data_fetcher) || []
+  defp turnur_cache_items, do: WandererApp.Cache.get(:turnur_data_fetcher) || []
+
+  defp map_scout_connection(%{
+         source_solar_system_id: source_id,
+         destination_solar_system_id: destination_id,
+         mass_status: mass_status,
+         time_status: time_status,
+         ship_size_type: ship_size_type
+       }) do
+    case pick_away_system(source_id, destination_id) do
+      nil ->
+        nil
+
+      away_system_id ->
+        %{
+          solar_system_id: "#{away_system_id}",
+          system_static_info: MapEventHandler.get_system_static_info(away_system_id),
+          mass_status: mass_status,
+          time_status: time_status,
+          ship_size_type: ship_size_type
+        }
+    end
+  end
+
+  defp map_scout_connection(_), do: nil
+
+  # Exactly one side of a cached Thera/Turnur pair is the scout system
+  # itself; the other is the wandering destination shown in the widget.
+  defp pick_away_system(first, second) do
+    cond do
+      scout_system?(first) and not scout_system?(second) -> second
+      scout_system?(second) and not scout_system?(first) -> first
+      true -> nil
+    end
+  end
+
+  # Finds the scout system's own id among a fetcher's cached pairs (needed so
+  # the frontend CTA can add Thera/Turnur to the map via the existing
+  # manual_add_system command without hardcoding a solar_system_id).
+  defp scout_system_id([
+         %{source_solar_system_id: source_id, destination_solar_system_id: destination_id} | _rest
+       ]) do
+    cond do
+      scout_system?(source_id) -> "#{source_id}"
+      scout_system?(destination_id) -> "#{destination_id}"
+      true -> nil
+    end
+  end
+
+  defp scout_system_id(_), do: nil
+
+  defp scout_system?(system_id) do
+    case WandererApp.CachedInfo.get_system_static_info(system_id) do
+      {:ok, %{system_class: @thera_system_class}} ->
+        true
+
+      {:ok, %{solar_system_name: name}} when is_binary(name) ->
+        String.downcase(name) == @turnur_system_name
+
+      _ ->
+        false
+    end
+  end
 
   defp get_routes_settings(%{
          "path_type" => path_type,

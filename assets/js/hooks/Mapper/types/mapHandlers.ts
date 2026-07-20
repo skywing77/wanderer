@@ -249,6 +249,7 @@ export enum OutCommand {
   getRoutes = 'get_routes',
   getUserRoutes = 'get_user_routes',
   getRoutesBy = 'get_routes_by',
+  getTheraConnections = 'get_thera_connections',
   getCharacterJumps = 'get_character_jumps',
   getStructures = 'get_structures',
   getSignatures = 'get_signatures',

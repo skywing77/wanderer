@@ -46,7 +46,16 @@ defmodule WandererApp.Map.MapScopeFilteringTest do
   # Null-sec system
   @ns_system_geminate 30_000_200
 
+  @known_stargate_cache_keys [
+    "jump_#{@hs_system_halenan}_#{@hs_system_mili}",
+    "jump_#{@hs_system_halenan}_#{@ls_system_halmah}"
+  ]
+
   setup do
+    on_exit(fn ->
+      Enum.each(@known_stargate_cache_keys, &WandererApp.Cache.delete/1)
+    end)
+
     # Setup system static info cache with both wormhole and k-space systems
     setup_scope_test_systems()
     # Setup known stargates between adjacent k-space systems

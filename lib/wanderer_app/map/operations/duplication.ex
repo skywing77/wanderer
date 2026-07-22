@@ -16,6 +16,18 @@ defmodule WandererApp.Map.Operations.Duplication do
   alias WandererApp.Api
   alias WandererApp.Api.{MapSystem, MapConnection, MapSystemSignature, MapCharacterSettings}
 
+  @connection_copy_fields [
+    :solar_system_source,
+    :solar_system_target,
+    :type,
+    :ship_size_type,
+    :mass_status,
+    :time_status,
+    :wormhole_type,
+    :count_of_passage,
+    :custom_info
+  ]
+
   @doc """
   Duplicates a complete map with all related data.
 
@@ -145,29 +157,14 @@ defmodule WandererApp.Map.Operations.Duplication do
 
   # Copy a single connection with updated system references
   defp copy_single_connection(source_connection, new_map_id, system_mapping) do
-    # Get all attributes from the source connection, excluding system-managed fields and metadata
-    excluded_fields = [
-      # System managed fields
-      :id,
-      :inserted_at,
-      :updated_at,
-      :map_id,
-      :map,
-      # Ash/Ecto metadata fields
-      :__meta__,
-      :__lateral_join_source__,
-      :__metadata__,
-      :__order__,
-      :aggregates,
-      :calculations
-    ]
-
-    # Convert the source connection struct to a map and filter out excluded fields
+    # Copy only create-action fields so future resource metadata cannot leak into
+    # the duplicated connection. Locks are transient to the source map.
     connection_attrs =
       source_connection
       |> Map.from_struct()
-      |> Map.drop(excluded_fields)
+      |> Map.take(@connection_copy_fields)
       |> Map.put(:map_id, new_map_id)
+      |> Map.put(:locked, false)
       |> update_system_references(system_mapping)
 
     MapConnection.create(connection_attrs)

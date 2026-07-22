@@ -5,15 +5,14 @@ defmodule WandererAppWeb.AuthControllerTest do
 
   describe "parameter validation and error handling" do
     test "callback/2 validates missing assigns" do
-      conn = build_conn()
+      conn = build_callback_conn()
       params = %{}
 
       # Should handle gracefully when required assigns are missing
       result = AuthController.callback(conn, params)
 
       # Function should redirect via fallback clause
-      assert %Plug.Conn{} = result
-      assert result.status == 302
+      assert_callback_fallback(result)
     end
 
     test "signout/2 handles session clearing" do
@@ -34,63 +33,58 @@ defmodule WandererAppWeb.AuthControllerTest do
     test "callback/2 handles malformed auth data gracefully" do
       # Test with minimal conn structure to exercise error paths
       # The callback/2 function will match the fallback clause and redirect
-      conn = build_conn()
+      conn = build_callback_conn()
 
       result = AuthController.callback(conn, %{})
 
       # Should redirect to /characters for malformed/missing auth data
-      assert %Plug.Conn{} = result
-      assert result.status == 302
+      assert_callback_fallback(result)
     end
 
     test "callback/2 processes auth structure with missing fields" do
       # Test the fallback clause since auth structure is incomplete
       # Missing CharacterOwnerHash will cause pattern match failure
-      conn = build_conn()
+      conn = build_callback_conn()
 
       result = AuthController.callback(conn, %{})
 
       # Should redirect via fallback clause
-      assert %Plug.Conn{} = result
-      assert result.status == 302
+      assert_callback_fallback(result)
     end
 
     test "callback/2 exercises character creation path" do
       # Test the fallback clause for now since character creation involves complex validation
       # The actual implementation requires valid EVE character data which is complex to mock
-      conn = build_conn()
+      conn = build_callback_conn()
 
       result = AuthController.callback(conn, %{})
 
       # Should redirect via fallback clause
-      assert %Plug.Conn{} = result
-      assert result.status == 302
+      assert_callback_fallback(result)
     end
 
     test "callback/2 handles existing user assignment" do
       # Test the fallback clause for consistent behavior
-      conn = build_conn()
+      conn = build_callback_conn()
 
       result = AuthController.callback(conn, %{})
 
       # Should redirect via fallback clause
-      assert %Plug.Conn{} = result
-      assert result.status == 302
+      assert_callback_fallback(result)
     end
 
     test "callback/2 validates various auth credential formats" do
       # Test fallback clause behavior for various cases
       test_cases = [
-        build_conn(),
-        build_conn() |> assign(:some_other_assign, "value")
+        build_callback_conn(),
+        build_callback_conn() |> assign(:some_other_assign, "value")
       ]
 
       Enum.each(test_cases, fn conn ->
         result = AuthController.callback(conn, %{})
 
         # Should redirect via fallback clause
-        assert %Plug.Conn{} = result
-        assert result.status == 302
+        assert_callback_fallback(result)
       end)
     end
   end
@@ -191,5 +185,18 @@ defmodule WandererAppWeb.AuthControllerTest do
         end)
       end)
     end
+  end
+
+  defp build_callback_conn do
+    build_conn()
+    |> Plug.Test.init_test_session(%{})
+    |> Phoenix.Controller.fetch_flash()
+  end
+
+  defp assert_callback_fallback(conn) do
+    assert redirected_to(conn, 302) == "/characters"
+
+    assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
+             "Authorization failed. Please try again."
   end
 end

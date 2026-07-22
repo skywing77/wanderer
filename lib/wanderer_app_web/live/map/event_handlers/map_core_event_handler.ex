@@ -372,6 +372,30 @@ defmodule WandererAppWeb.MapCoreEventHandler do
   def handle_ui_event("change_map", _body, socket),
     do: {:reply, %{success: false, error: "unavailable"}, socket}
 
+  def handle_ui_event(
+        "set_system_deep_link",
+        %{"system_id" => system_id},
+        %{assigns: %{map_slug: map_slug}} = socket
+      )
+      when is_binary(map_slug) and map_slug != "" and is_binary(system_id) do
+    if valid_system_id?(system_id) do
+      {:reply, %{success: true}, push_patch(socket, to: ~p"/#{map_slug}?system=#{system_id}", replace: true)}
+    else
+      {:reply, %{success: false}, socket}
+    end
+  end
+
+  def handle_ui_event(
+        "set_system_deep_link",
+        %{"system_id" => nil},
+        %{assigns: %{map_slug: map_slug}} = socket
+      )
+      when is_binary(map_slug) and map_slug != "" do
+    {:reply, %{success: true}, push_patch(socket, to: ~p"/#{map_slug}", replace: true)}
+  end
+
+  def handle_ui_event("set_system_deep_link", _body, socket), do: {:reply, %{success: false}, socket}
+
   def handle_ui_event("noop", _, socket), do: {:noreply, socket}
 
   def handle_ui_event(
@@ -430,6 +454,8 @@ defmodule WandererAppWeb.MapCoreEventHandler do
       {:error, :no_character}
     end
   end
+
+  defp valid_system_id?(system_id), do: String.match?(system_id, ~r/^[1-9][0-9]*$/)
 
   defp maybe_start_map(map_id) do
     {:ok, map_server_started} = WandererApp.Cache.lookup("map_#{map_id}:started", false)

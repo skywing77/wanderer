@@ -137,6 +137,8 @@ beforeEach(() => {
           availableMaps: [],
           map_slug: null,
           showCharacterActivity: false,
+          systems: [],
+          selectedSystems: [],
         },
         outCommand: jest.fn(),
       }) as unknown as ReturnType<typeof useMapRootState>,

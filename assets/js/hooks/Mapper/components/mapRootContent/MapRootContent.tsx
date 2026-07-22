@@ -29,6 +29,7 @@ import {
   useMapShortcuts,
 } from '@/hooks/Mapper/hooks/useMapShortcuts';
 import { useToast } from '@/hooks/Mapper/ToastProvider.tsx';
+import { useSystemDeepLink } from '@/hooks/Mapper/hooks/useSystemDeepLink.ts';
 
 const isMapShortcutTarget = (target: EventTarget | null) =>
   target instanceof Element && target.closest(`[data-window-id="${MAP_ROOT_ID}"]`) != null;
@@ -45,6 +46,7 @@ export const MapRootContent = () => {
 
   const themeClass = `${interfaceSettings.theme ?? 'default'}-theme`;
   const isPathfinderTheme = interfaceSettings.theme === AvailableThemes.pathfinder;
+  useSystemDeepLink({ enabled: isPathfinderTheme });
   const themeRootRef = useRef<HTMLDivElement>(null);
   const mapWrapperRef = useRef<MapWrapperHandle>(null);
   const { setAppendTo } = useContext(PrimeReactContext);

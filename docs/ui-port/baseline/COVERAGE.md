@@ -29,7 +29,8 @@ selection, zoom, and widget geometry are unchanged; only Theme differs.
 | System Activity graph (P6-5/P6-6) | Applied - partial runtime verified | [P6-5 research](../notes/P6-5-activity-research.md) / [P6-7 verification](../notes/P6-7-phase6-verification.md) | Hidden-by-default dependency-free SVG panel over lazy CCP public one-hour jumps/kills snapshots. No-selection and valid zero states plus live highsec/nullsec switching, four-bar rendering, both window modes, and F5 were verified. Cross-map switching is blocked because only one map is accessible. |
 | Pathfinder header TQ status (P6-8) | Applied - partial runtime verified | [P6-7 verification](../notes/P6-7-phase6-verification.md) | Pathfinder-only `TQ` indicator reads the existing server-status tracker cache and adds no ESI request. Live online state, public player count, green status dot, F5, and Default absence passed; a real offline state was unavailable. |
 | Pathfinder keyboard shortcuts (P7-1) | Applied - partial runtime verified | [P7-1 verification](../notes/P7-1-phase7-shortcuts-verification.md) | Pathfinder-only guarded shortcuts and a keyboard-help dialog are integrated. Search, help, add-system entry, Default-theme absence, and F5 restoration passed live; destructive delete, multi-map switching, fullscreen API, and strict F5 console-zero remain blocked. |
-| Pathfinder ToastProvider skin (P7-2) | Applied - static/unit verified, runtime pending | [P7-2 verification](../notes/P7-2-toast-verification.md) | The shared top-right ToastProvider gains a Pathfinder-only dark card and green/red/blue/orange severity borders while Default keeps its existing classes. Static gates and 147 Jest tests pass; live success/Default round-trip remains pending, while info and restricted-permission error paths are blocked. |
+| Pathfinder ToastProvider skin (P7-2) | Applied - partial runtime verified | [P7-2 verification](../notes/P7-2-toast-verification.md) | The shared top-right ToastProvider gains a Pathfinder-only dark card and green/red/blue/orange severity borders while Default keeps its existing classes. Live success styling, top-right placement, Default round-trip and clean console passed; safe info and restricted-permission error paths remain blocked. |
+| Pathfinder system deep links (P7-3) | Applied - runtime verified | [P7-3 verification](../notes/P7-3-deep-link-verification.md) | Pathfinder-only single-system URL sync uses LiveView replace patches, validates current-map membership and restores only browser-pop navigation. URL copy/new-tab restore, browser back, Default boundary and clean-console paths passed live; cross-map runtime remains unavailable. |
 
 Phase 1 extended the earlier map-surface treatment to the application
 background, widget frames, and PrimeReact dialog controls. Phase 2 (P2-2..P2-6)
@@ -60,9 +61,11 @@ cross-map switching, restricted permission, and a second session; see
 research found that the full reference breadcrumb lacks an authoritative
 frontend read source and was intentionally not implemented.
 
-Wave 5 P7-1 is integrated through `e393d860`. Frontend comparison gates remain
-at tsc 93 and eslint 269 with no new findings; Vite and all 145 Jest tests pass.
-Authenticated runtime verification covered the safe shortcut/help paths and
-Default regression. Destructive deletion, multi-map switching, fullscreen API,
-and strict F5 console-zero remain explicitly blocked; see
-[P7-1-phase7-shortcuts-verification.md](../notes/P7-1-phase7-shortcuts-verification.md).
+Wave 5 is integrated through P7-3 `a6bc6981`. Final frontend comparison gates
+remain at tsc 93 and eslint 269 with no new findings; Vite transforms 1,897
+modules and all 162 Jest tests pass. P7-2 success/Default toast runtime and
+P7-3 URL copy/new-tab/browser-back/Default paths passed in authenticated clean
+tabs. The normal Elixir compile and four P7-3 ExUnit tests pass; repository-wide
+warnings-as-errors and 13 pre-existing ExUnit failures remain known baselines.
+The full acceptance classification, privacy-driven screenshot omission, merge
+guide and deferred manual checks are in [`FINAL.md`](../FINAL.md).

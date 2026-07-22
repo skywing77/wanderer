@@ -1,15 +1,15 @@
-# Pathfinder UI 이식 — 현재 인수 문서 (2026-07-20)
+# Pathfinder UI 이식 — 현재 인수 문서 (2026-07-22)
 
 > 다음 에이전트는 이 문서를 먼저 읽고 `main`에서 재개한다.
 > 태스크 원본과 V1~V7 정의는 저장소 루트 `PATHFINDER_UI_PORT_PLAN.md`에 있다.
 > 두 문서가 충돌하면 이 문서의 현재 상태와 확정 결정이 우선한다.
 > 상태 용어를 엄격히 구분한다: **검증 완료**는 구현과 요구 검증이 끝난 상태, **병합**은 코드가 HEAD에 있으나 수용검증이 남은 상태, **부분 검증**은 명시된 수동·실데이터 항목이 남은 상태다.
 
-## 0-B. 현재 상태 — Wave 5 P7-2 정적/단위 PASS·런타임 pending, 잔여 BLOCKED deferred (2026-07-20 오케스트레이터 갱신) ★ 최신
+## 0-B. 현재 상태 — Wave 5 P7-5 문서화 완료·잔여 BLOCKED deferred (2026-07-22 오케스트레이터 갱신) ★ 최신
 
 **Phase 6 코드 통합 경계 = `c079c3c3`**, **P7-1 구현 경계 = `e393d860`**,
-**P7-2 구현 경계 = `071333c1`**이다. 현재 HEAD는 `git log`로 확인한다. origin은 사용자
-fork이고 upstream에는 push하지 않는다.
+**P7-2 구현 경계 = `071333c1`**, **P7-3 구현 경계 = `a6bc6981`**이다. 현재 HEAD는
+`git log`로 확인한다. origin은 사용자 fork이고 upstream에는 push하지 않는다.
 
 ### 통합·직접 검토 완료
 
@@ -24,6 +24,10 @@ fork이고 upstream에는 push하지 않는다.
 | P6-6 활동 그래프 | `d8de6b5b` | merged + static/unit pass, runtime partial pass |
 | P6-9 breadcrumb 조사 | `c079c3c3` | 조사 완료, full faithful 구현 불가 판정·미구현 |
 | P6-7 Phase 6 게이트 | `P6-7-phase6-verification.md` | static/unit PASS, runtime partial pass; 잔여 BLOCKED 명시 |
+| P7-1 단축키 | `e393d860` | merged + static/unit pass, runtime partial pass |
+| P7-2 toast | `071333c1` | merged + static/unit pass, success/Default runtime pass; info/error BLOCKED |
+| P7-3 딥링크 | `a6bc6981` | merged + static/unit/runtime pass; cross-map 비필수 잔여 BLOCKED |
+| P7-5 최종 인수 | `docs/ui-port/FINAL.md` | 통합 게이트·알려진 한계·업스트림 머지 가이드 기록 |
 
 원 WIP `114dca2c`/`38babbf8`/`3deac90c`는 각 기존 worktree에서 이어받아
 마감했다. 이제 canonical 결과는 위 `main` 커밋들이며 재구현하지 않는다. 기존 worktree는
@@ -81,11 +85,11 @@ fork이고 upstream에는 push하지 않는다.
 관측할 시간/환경도 필요하다. 값을 조작해 PASS 처리하지 않는다. 토큰, 캐릭터명, 초상화,
 계정 식별값은 채팅·문서·스크린샷에 남기지 않는다.
 
-### Wave 5 진입 결정과 현재 단위
+### Wave 5 완료 단위와 최종 판정
 
 2026-07-20 사용자 결정으로 위 Wave 4 잔여 BLOCKED는 PASS로 승격하지 않고 deferred
-목록으로 유지한 채 Wave 5를 진행한다. P7은 `P7-1 → P7-2 → P7-3 → P7-5` 순서를
-지키고 각 태스크를 조사/구현/런타임 검증의 작은 단위로 직렬 처리한다.
+목록으로 유지한 채 Wave 5를 진행했다. P7은 `P7-1 → P7-2 → P7-3 → P7-5` 순서를
+지켜 각 태스크를 조사/구현/런타임 검증의 작은 단위로 처리했다.
 
 - **P7-1a 단축키 충돌 조사: 완료** (`b973522e`). Pathfinder-only 키맵, 입력 focus guard,
   구현 파일 경계를 `docs/ui-port/notes/P7-1-shortcut-inventory.md`에 확정했다.
@@ -97,10 +101,34 @@ fork이고 upstream에는 push하지 않는다.
 - **P7-2 조사·구현·정적/단위 게이트: PASS** (`071333c1`). 공용 Provider만
   Pathfinder-scoped dark card와 success/error/info/warn 좌측 색 border로 스킨했다.
   tsc 93 / eslint 269로 신규 0, Vite 성공, Jest 27 suites / 147 tests 전부 통과.
-- **P7-2 runtime: PENDING.** 성공 toast와 Default round-trip은 다음 인증 브라우저 단위.
-  제품 info 발신 경로와 제한 권한 오류 세션은 BLOCKED — `P7-2-toast-verification.md` 참조.
-- P7-2 runtime 판정 전에는 P7-3를 시작하지 않는다.
-- Wave 4 deferred 항목은 P7-5 `FINAL.md`의 알려진 한계/수동 확인 목록에 그대로 이관한다.
+- **P7-2 runtime: 부분 PASS.** 안전한 success toast의 우상단 dark card/초록 border,
+  Default class 제거·기존 Provider 보존, clean console을 통과했다. 제품 info 발신 경로와
+  제한 권한 오류 세션은 BLOCKED — `P7-2-toast-verification.md` 참조.
+- **P7-3 조사·구현·게이트: PASS** (`a6bc6981`). Pathfinder-only `system` 단일 쿼리,
+  current-map membership, LiveView replace patch, browser-pop 복원을 구현했다. 전용 Jest
+  15 tests와 ExUnit 4 tests가 통과했다.
+- **P7-3 runtime: PASS.** 실데이터 단일 선택→URL, URL 복사→새 탭 선택 복원, 다른 경로
+  이동 후 browser back 복원, Default 비활성/Pathfinder 복귀, clean console을 통과했다.
+  두 번째 접근 가능 맵은 없어 cross-map 재검증만 비필수 잔여로 남겼다.
+- **P7-4 optional magnetizer: deferred backlog.** 코드와 스파이크 노트는 만들지 않았다.
+- **P7-5: 문서화 완료.** 최종 분류, 누적 수용조건, privacy 때문에 생략한 screenshot,
+  알려진 한계와 merge guide는 `docs/ui-port/FINAL.md`를 따른다.
+
+Wave 5 최종 통합 게이트:
+
+- tsc 93 errors / eslint 269 problems(207E+62W): 기존 기준과 동일, 신규 0
+- Vite production build: 1,897 modules, PASS
+- 전체 Jest: 28 suites / 162 tests / 0 failures
+- P7-3 ExUnit: 4 tests / 0 failures
+- 일반 `mix compile`: PASS
+- clean `mix compile --warnings-as-errors`: 기존 앱·dependency 경고로 실패
+- 전체 ExUnit: 930 tests / 13 기존 failures / 64 excluded / 22 skipped
+- `36215c5f..a6bc6981` event enum diff: 3개 추가, 삭제·변경 0
+
+전체 ExUnit 13 failures는 2026-07-16의 905 tests 기준에서도 같은 개수로 기록된
+Map duplication, slug recovery, AuthController flash 회귀다. Wave 4/P7 deferred 항목은
+`FINAL.md`의 알려진 한계·수동 확인 목록에 이관했다. P7 최종 서버가 detached exec로
+기동돼 최신 브라우저 구간의 독립 서버 로그 증거는 없으며 이를 error 0으로 과장하지 않는다.
 
 **R2 근본원인 정정 (이력):** 헤더 Menu 클릭을 가로챈 `i.pi.pi-chevron-down`은 LiveView 컨트롤이 아니라 **P5-6 MapOverlayStrip의 collapse caret**이었다. `.OverlayStrip`이 `top:6px right:6px z-index:6`으로 뷰포트 우상단(헤더 Search/Menu 자리)에 앵커됐던 것. 수정은 `top: 78px`(헤더 40 + 탭 32 + 여백 6) 1줄. Default 불변(strip은 pathfinder 전용).
 
@@ -158,7 +186,7 @@ fork이고 upstream에는 push하지 않는다.
 | P5-7 | 코드·단위테스트 병합, 라이브 미검증 | EOL 배지. 실 EOL 데이터와 Default 회귀 검증 필요 |
 | P5-8 | 조사 완료·기능 미구현 | faithful occupant는 별도 데이터/이벤트가 필요하다는 결론. `P5-8-occupant-research.md` 참조 |
 | Phase 6 | **코드 통합·정적/단위 PASS, 런타임 부분 PASS·잔여 BLOCKED** (§0-B) | P6-1~P6-6/P6-8 코드와 P6-9 조사가 통합됐다. tsc/eslint baseline 신규 0, Vite·Jest 125·관련 ExUnit 21 통과. 로그인 뒤 Mass/Thera/Activity/TQ, toggle, dock/floating, Default, F5, 오류 0의 실행 가능한 경로를 검증했고 passage·정확한 5분 polling·offline TQ·맵 전환·제한 권한·두 번째 세션은 BLOCKED — `P6-7-phase6-verification.md` 참조 |
-| Phase 7/최종 인수 | **P7-1 런타임 부분 PASS; P7-2 병합·정적/단위 PASS, 런타임 pending** | P7-2 `071333c1`, tsc/eslint 신규 0, Vite·Jest 147 통과. 성공 toast/Default 실브라우저는 다음 단위이며 info/제한 권한 오류는 BLOCKED. P7-3 미착수, `docs/ui-port/FINAL.md` 없음 |
+| Phase 7/최종 인수 | **P7-1/P7-2 runtime 부분 PASS; P7-3 runtime PASS; P7-5 문서 완료** | P7-3 `a6bc6981`, tsc/eslint 신규 0, Vite·Jest 162, 전용 ExUnit 4 통과. 전체 기준 문제와 실계정·실데이터 BLOCKED는 `docs/ui-port/FINAL.md`에 deferred |
 
 ### Wave 2 커밋
 

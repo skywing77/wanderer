@@ -1,6 +1,6 @@
 # P7-2 Pathfinder toast 검증
 
-검증일: 2026-07-20
+검증일: 2026-07-20, 런타임 보강 2026-07-22
 
 기준 커밋: `071333c1`
 
@@ -11,7 +11,7 @@
 | merged | PASS | `main`과 `origin/main`에 반영 |
 | static | PASS | tsc 93, eslint 269로 기존 baseline 대비 신규 0; Vite build 성공 |
 | unit | PASS | Jest 27 suites / 147 tests / 0 failures |
-| runtime | PENDING | 인증 브라우저에서 성공 toast와 Default round-trip을 아직 실행하지 않음 |
+| runtime | PARTIAL PASS | 인증 브라우저에서 성공 toast, Pathfinder 스타일, Default round-trip, console error 0을 확인 |
 | blocked | 유지 | 안전한 기존 info 발신 경로와 제한 권한 오류 세션이 없음 |
 
 커밋 존재나 정적·단위 게이트만으로 runtime PASS를 선언하지 않는다.
@@ -54,15 +54,26 @@
 테스트는 우상단 위치 보존, Default 무스코프, Pathfinder class 적용과 제거,
 success/error/info payload 전달, MapRoot의 Default → Pathfinder → Default 동기화를 잠근다.
 
-## 5. 런타임 잔여
+## 5. 인증 브라우저 런타임
 
-다음 인증 브라우저 단위에서 아래를 실행한다.
+개인정보가 포함될 수 있는 toast 본문은 기록하지 않고 DOM marker와 computed style만
+확인했다.
 
-- Pathfinder에서 기존 안전한 성공 경로를 1회 실행하고 우상단 dark card와 초록 좌측 border 확인
-- Default round-trip 뒤 동일 공용 Toast에 Pathfinder class/색이 남지 않는지 확인
-- console error와 확인 가능한 서버 로그 오류 0
+- Pathfinder에서 기존 안전한 복사 성공 경로를 실행했다. 공용 toast root는 우상단
+  `top/right: 20px`, 투명 배경이었고, success card는 어두운 배경
+  `rgb(29, 29, 29)`, 4px 초록 좌측 border `rgb(92, 184, 92)`, 회색 본문
+  `rgb(173, 173, 173)`으로 렌더됐다.
+- `.p-toast.pathfinder-toast`는 Pathfinder에서 1개였다. Default 전환 뒤 0개가 되고 기존
+  `.p-toast:not(.pathfinder-toast)`가 1개로 유지돼 공용 Provider와 Default 스타일이
+  보존됐다. Pathfinder 복귀도 정상이다.
+- 최종 선택 상태를 해제한 뒤 인증 브라우저 console error는 0건이었다.
+- 서버는 compose 서비스가 아닌 별도 detached exec로 기동돼 해당 구간의 독립 로그가
+  compose 로그에 남지 않았다. 서버 error 0의 증거로 과장하지 않고 P7-5 제한으로 남긴다.
 
-아래는 값을 조작해 PASS 처리하지 않고 P7-5 수동 확인 목록으로 이관한다.
+따라서 success와 Default 경계는 runtime PASS지만, 세 severity 전부를 요구하는 원 검수는
+아래 조건 때문에 PARTIAL PASS다. 값을 조작해 승격하지 않는다.
+
+## 6. BLOCKED / P7-5 이관
 
 - Mapper에는 공용 Provider의 `info` toast를 안전하게 발신하는 기존 제품 경로가 없다.
 - 제한 권한 계정이 없어 계획 예시의 권한 오류 toast를 실제 세션에서 유발할 수 없다.
